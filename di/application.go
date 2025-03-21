@@ -16,6 +16,8 @@ type Logger interface {
 
 type configurator func(ctx context.Context)
 
+type Daemon = constructor
+
 type constructor func(ctx context.Context)
 
 type components []*component
