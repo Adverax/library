@@ -14,11 +14,25 @@ var (
 )
 
 func AND(filters ...Filter) Filter {
-	return filterAnd(filters)
+	var result filterAnd
+	for _, f := range filters {
+		if f == nil {
+			continue
+		}
+		result = append(result, f)
+	}
+	return result
 }
 
 func OR(filters ...Filter) Filter {
-	return filterOr(filters)
+	var result filterOr
+	for _, f := range filters {
+		if f == nil {
+			continue
+		}
+		result = append(result, f)
+	}
+	return result
 }
 
 func NOT(filter Filter) Filter {
