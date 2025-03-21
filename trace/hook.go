@@ -2,7 +2,7 @@ package trace
 
 import (
 	"context"
-	"github.com/adverax/log"
+	"github.com/adverax/library/log"
 )
 
 const (

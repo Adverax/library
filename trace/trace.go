@@ -3,7 +3,7 @@ package trace
 import (
 	"context"
 	"fmt"
-	"github.com/adverax/log"
+	"github.com/adverax/library/log"
 	"sync/atomic"
 )
 
