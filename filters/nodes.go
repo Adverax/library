@@ -17,9 +17,9 @@ func (that *filterAllowDeny) IsMatch(text string) bool {
 	return that.allow == nil || that.allow.IsMatch(text)
 }
 
-type filterOr []Filter
+type FilterOr []Filter
 
-func (that filterOr) IsMatch(text string) bool {
+func (that FilterOr) IsMatch(text string) bool {
 	for _, re := range that {
 		if re.IsMatch(text) {
 			return true
@@ -28,9 +28,9 @@ func (that filterOr) IsMatch(text string) bool {
 	return false
 }
 
-type filterAnd []Filter
+type FilterAnd []Filter
 
-func (that filterAnd) IsMatch(text string) bool {
+func (that FilterAnd) IsMatch(text string) bool {
 	for _, re := range that {
 		if !re.IsMatch(text) {
 			return false
