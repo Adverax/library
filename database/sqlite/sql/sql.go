@@ -1173,6 +1173,7 @@ func (res *result) RowsAffected() (int64, error) {
 }
 
 func init() {
+	sql.ErrNoRows = core.ErrNoMatch
 	ErrNoRows = sql.ErrNoRows
 }
 
