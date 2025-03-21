@@ -1,5 +1,7 @@
 package core
 
+import "reflect"
+
 var NULL interface{}
 
 type FLOAT interface {
@@ -80,4 +82,22 @@ func Must[T any](val T, err error) T {
 		panic(err)
 	}
 	return val
+}
+
+// IsNil check if a value is nil
+func IsNil(v interface{}) bool {
+	if v == nil {
+		return true
+	}
+	val := reflect.ValueOf(v)
+	switch val.Kind() {
+	case reflect.Chan, reflect.Func, reflect.Map, reflect.Pointer, reflect.UnsafePointer, reflect.Interface, reflect.Slice:
+		return val.IsNil()
+	}
+	return false
+}
+
+// IsZeroVal check if any type is its zero value
+func IsZeroVal(x interface{}) bool {
+	return x == nil || reflect.DeepEqual(x, reflect.Zero(reflect.TypeOf(x)).Interface())
 }
