@@ -5,6 +5,7 @@ import (
 	"errors"
 	"github.com/adverax/library/core"
 	"github.com/adverax/library/policy"
+	"github.com/adverax/library/sync"
 	"time"
 )
 
@@ -27,10 +28,8 @@ func (that *task) Execute(ctx context.Context) error {
 	}
 
 	if interval <= 0 {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		}
+		<-ctx.Done()
+		return ctx.Err()
 	}
 
 	for {
@@ -72,6 +71,6 @@ func newTask() *task {
 	return &task{
 		handler: dummyErrorHandlerInstance,
 		policy:  policy.NewDefault(),
-		wakeup:  core.NewTriggerEx(false),
+		wakeup:  sync.NewTrigger(false),
 	}
 }

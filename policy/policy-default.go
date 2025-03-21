@@ -6,7 +6,7 @@ import "context"
 type DefaultPolicy struct{}
 
 func NewDefault() *DefaultPolicy {
-	return &DefaultPolicy{}
+	return dummyPolicy
 }
 
 func (that *DefaultPolicy) Execute(ctx context.Context, action Action) error {
