@@ -2,8 +2,8 @@ package mixedConfig
 
 import (
 	"fmt"
+	envFetcher "github.com/adverax/library/access/fetchers/maps/env"
 	yamlConfig "github.com/adverax/library/configs/formats/yaml"
-	envFetcher "github.com/adverax/library/fetchers/maps/env"
 )
 
 type MyConfigAddress struct {

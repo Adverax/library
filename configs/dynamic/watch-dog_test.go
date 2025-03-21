@@ -3,8 +3,8 @@ package dynConfigs
 import (
 	"context"
 	"fmt"
+	"github.com/adverax/library/access/fetchers/maps/maps"
 	"github.com/adverax/library/configs"
-	"github.com/adverax/library/fetchers/maps/maps"
 	"time"
 )
 

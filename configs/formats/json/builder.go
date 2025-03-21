@@ -1,8 +1,8 @@
 package jsonConfig
 
 import (
+	"github.com/adverax/library/access/fetchers/maps/json"
 	"github.com/adverax/library/configs"
-	"github.com/adverax/library/fetchers/maps/json"
 )
 
 func NewFileLoaderBuilder() *configs.FileLoaderBuilder {

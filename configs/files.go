@@ -2,7 +2,7 @@ package configs
 
 import (
 	"fmt"
-	fileFetchers "github.com/adverax/library/fetchers/bytes/files"
+	fileFetchers "github.com/adverax/library/access/fetchers/bytes/files"
 )
 
 type SourceBuilder func(Fetcher) Source

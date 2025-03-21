@@ -2,7 +2,7 @@ package configs
 
 import (
 	"fmt"
-	"github.com/adverax/library/fetchers/maps/maps"
+	"github.com/adverax/library/access/fetchers/maps/maps"
 	"time"
 )
 

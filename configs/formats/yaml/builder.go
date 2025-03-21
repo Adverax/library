@@ -1,8 +1,8 @@
 package yamlConfig
 
 import (
+	"github.com/adverax/library/access/fetchers/maps/yaml"
 	"github.com/adverax/library/configs"
-	"github.com/adverax/library/fetchers/maps/yaml"
 )
 
 type Source struct {
