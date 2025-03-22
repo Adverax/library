@@ -5,9 +5,6 @@ import (
 	"errors"
 	"github.com/adverax/library/policy"
 	"sync"
-	"time"
-
-	"github.com/adverax/library/core"
 )
 
 /*
@@ -39,18 +36,6 @@ func (identity *Identity) String() string {
 	return identity.Class + "::" + identity.Name
 }
 
-// Timer is abstract interface for variable timer
-type Timer interface {
-	Idle(ctx context.Context) (time.Duration, error)
-}
-
-// TimerFunc is implementation Timer interface
-type TimerFunc func(ctx context.Context) (time.Duration, error)
-
-func (fn TimerFunc) Idle(ctx context.Context) (time.Duration, error) {
-	return fn(ctx)
-}
-
 // Action is action for need execute.
 // Action can returns ErrAbort, ErrNoMatch for terminate iteration.
 type Action = policy.Action
@@ -71,13 +56,9 @@ type Manager interface {
 	Close()
 }
 
-type Sniffer interface {
-	Enter(ctx context.Context, thread *Thread)
-	Leave(ctx context.Context, thread *Thread, err error)
-}
-
 type Thread struct {
 	sync.Mutex
+	parent     *Thread
 	counter    int            // priority counter
 	priorities map[string]int // class -> priority
 	classes    map[int]*class // Keep order: priority -> class
@@ -87,7 +68,8 @@ type Thread struct {
 	task       *task
 	identity   Identity
 	class      *class
-	sniffer    Sniffer
+	errors     ErrorHandler
+	policy     policy.Policy
 }
 
 func (that *Thread) Start(ctx context.Context, child *Thread) {
@@ -98,9 +80,7 @@ func (that *Thread) Start(ctx context.Context, child *Thread) {
 	that.Lock()
 	defer that.Unlock()
 
-	if child.sniffer == nil {
-		child.sniffer = that.sniffer
-	}
+	child.adopt(that)
 
 	priority, ok := that.priorities[child.identity.Class]
 	if !ok {
@@ -127,12 +107,10 @@ func (that *Thread) Start(ctx context.Context, child *Thread) {
 		child.cancel = cancel
 		child.Unlock()
 
-		child.sniffer.Enter(ctx, child)
 		defer child.wg.Done()
 
 		err := child.task.Execute(ctx2)
-
-		child.sniffer.Leave(ctx, child, err)
+		child.errors.HandleError(ctx2, err)
 	}()
 }
 
@@ -200,6 +178,37 @@ func (that *Thread) remove(child *Thread) {
 	}
 }
 
+func (that *Thread) findErrors() ErrorHandler {
+	t := that
+	for t != nil {
+		if t.errors != nil {
+			return t.errors
+		}
+		t = t.parent
+	}
+	return nil
+}
+
+func (that *Thread) findPolicy() policy.Policy {
+	t := that
+	for t != nil {
+		if t.errors != nil {
+			return t.policy
+		}
+		t = t.parent
+	}
+	return nil
+}
+
+func (that *Thread) adopt(parent *Thread) {
+	that.parent = parent
+	that.errors = that.findErrors()
+	that.policy = that.findPolicy()
+	that.task.errors = that.errors
+	that.task.policy = that.policy
+	that.task.identity = that.identity.String()
+}
+
 func newThread() *Thread {
 	return &Thread{
 		priorities: make(map[string]int, 16),
@@ -208,47 +217,8 @@ func newThread() *Thread {
 	}
 }
 
-type Engine struct {
-	Thread
-}
-
-func (that *Engine) Close() {
-	that.Thread.Terminate()
-}
-
-// New is constructor for building new manager instance
-func New(
-	ctx context.Context,
-	sniffer Sniffer,
-) *Engine {
-	if sniffer == nil {
-		sniffer = &dummySniffer{}
-	}
-
-	ctx, cancel := context.WithCancel(core.NewNonCancelableContext(ctx))
-	return &Engine{
-		Thread: Thread{
-			priorities: make(map[string]int),
-			classes:    make(map[int]*class, 16),
-			ctx:        ctx,
-			cancel:     cancel,
-			sniffer:    sniffer,
-			identity:   Identity{Name: "ROOT"},
-		},
-	}
-}
-
-type dummyErrorHandler struct{}
-
-func (that *dummyErrorHandler) HandleError(ctx context.Context, err error) {
-	// do nothing
-}
-
-var dummyErrorHandlerInstance = new(dummyErrorHandler)
-
 var (
 	ErrRequiredFieldName   = errors.New("Required field 'name'")
 	ErrRequiredFieldAction = errors.New("Required field 'action'")
-	ErrRequiredFieldAt     = errors.New("Required field 'at'")
 	ErrRequiredFieldTimer  = errors.New("Required field 'timer'")
 )

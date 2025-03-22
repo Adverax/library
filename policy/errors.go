@@ -22,3 +22,9 @@ func NewErrorHandlerWithLogging(logger log.Logger) *ErrorHandlerWithLogging {
 		logger: logger,
 	}
 }
+
+type defaultErrorHandler struct{}
+
+func (that *defaultErrorHandler) HandleError(context.Context, error) {}
+
+var DefaultErrorHandler = &defaultErrorHandler{}

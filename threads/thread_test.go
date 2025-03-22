@@ -3,6 +3,7 @@ package threads
 import (
 	"context"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 	"testing"
 	"time"
@@ -21,7 +22,7 @@ func (s *ThreadBuilderShould) TestBuild_RequiredParams_ReturnThread() {
 	const class = "class"
 	const name = "name"
 	action := ActionFunc(func(ctx context.Context) error { return nil })
-	thread, err := NewBuilder().
+	thread, err := NewThreadBuilder().
 		Action(action).
 		Identity(class, name).
 		Build()
@@ -39,8 +40,9 @@ func (s *ThreadBuilderShould) TestBuild_Execute_BriefMethod() {
 		return nil
 	})
 	ctx := context.Background()
-	mngr := New(ctx, nil)
-	thread, err := NewBuilder().
+	mngr, err := NewBuilder(ctx).Build()
+	require.NoError(s.T(), err)
+	thread, err := NewThreadBuilder().
 		Action(action).
 		Identity("class", "name").
 		Build()
@@ -66,8 +68,9 @@ func (s *ThreadBuilderShould) TestBuild_Execute_LongMethod() {
 		return nil
 	})
 	ctx := context.Background()
-	mngr := New(ctx, nil)
-	thread, err := NewBuilder().
+	mngr, err := NewBuilder(ctx).Build()
+	require.NoError(s.T(), err)
+	thread, err := NewThreadBuilder().
 		Action(action).
 		Identity("class", "name").
 		Build()

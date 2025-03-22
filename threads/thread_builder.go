@@ -1,28 +1,41 @@
 package threads
 
-import "fmt"
+import (
+	"fmt"
+	"github.com/adverax/library/policy"
+)
 
-type Builder struct {
+type ThreadBuilder struct {
 	thread *Thread
 }
 
-func NewBuilder() *Builder {
-	return &Builder{
+func NewThreadBuilder() *ThreadBuilder {
+	return &ThreadBuilder{
 		thread: newThread(),
 	}
 }
 
-func (that *Builder) Identity(class, name string) *Builder {
+func (that *ThreadBuilder) Identity(class, name string) *ThreadBuilder {
 	that.thread.identity = Identity{Class: class, Name: name}
 	return that
 }
 
-func (that *Builder) Action(action Action) *Builder {
+func (that *ThreadBuilder) Action(action Action) *ThreadBuilder {
 	that.thread.task.action = action
 	return that
 }
 
-func (that *Builder) Build() (*Thread, error) {
+func (that *ThreadBuilder) Policy(policy policy.Policy) *ThreadBuilder {
+	that.thread.policy = policy
+	return that
+}
+
+func (that *ThreadBuilder) ErrorHandler(errors ErrorHandler) *ThreadBuilder {
+	that.thread.errors = errors
+	return that
+}
+
+func (that *ThreadBuilder) Build() (*Thread, error) {
 	if err := that.checkRequiredParams(); err != nil {
 		return nil, fmt.Errorf("Build: %w", err)
 	}
@@ -30,7 +43,7 @@ func (that *Builder) Build() (*Thread, error) {
 	return that.thread, nil
 }
 
-func (that *Builder) checkRequiredParams() error {
+func (that *ThreadBuilder) checkRequiredParams() error {
 	if that.thread.identity.Name == "" {
 		return ErrRequiredFieldName
 	}

@@ -3,14 +3,10 @@ package policy
 import "context"
 
 // DefaultPolicy is a policy that executes the action as is.
-type DefaultPolicy struct{}
+type defaultPolicy struct{}
 
-func NewDefault() *DefaultPolicy {
-	return dummyPolicy
-}
-
-func (that *DefaultPolicy) Execute(ctx context.Context, action Action) error {
+func (that *defaultPolicy) Execute(ctx context.Context, action Action) error {
 	return action.Execute(ctx)
 }
 
-var dummyPolicy = NewDefault()
+var DefaultPolicy = &defaultPolicy{}

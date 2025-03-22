@@ -22,7 +22,7 @@ func NewBaseExecutor(
 	errors ErrorHandler,
 ) *BaseExecutor {
 	if errors == nil {
-		errors = defErrorHandler
+		errors = DefaultErrorHandler
 	}
 
 	return &BaseExecutor{
@@ -43,13 +43,7 @@ func (that *BaseExecutor) Execute(
 
 func NewDefaultExecutor() Executor {
 	return NewBaseExecutor(
-		NewDefault(),
-		defErrorHandler,
+		DefaultPolicy,
+		DefaultErrorHandler,
 	)
 }
-
-type defaultErrorHandler struct{}
-
-func (that *defaultErrorHandler) HandleError(context.Context, error) {}
-
-var defErrorHandler = &defaultErrorHandler{}

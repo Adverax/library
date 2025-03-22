@@ -31,12 +31,12 @@ func (that *PeriodicThreadBuilder) Wakeup(wakeup Trigger) *PeriodicThreadBuilder
 }
 
 func (that *PeriodicThreadBuilder) Policy(policy policy.Policy) *PeriodicThreadBuilder {
-	that.thread.task.policy = policy
+	that.thread.policy = policy
 	return that
 }
 
-func (that *PeriodicThreadBuilder) ErrorHandler(handler ErrorHandler) *PeriodicThreadBuilder {
-	that.thread.task.handler = handler
+func (that *PeriodicThreadBuilder) ErrorHandler(errors ErrorHandler) *PeriodicThreadBuilder {
+	that.thread.errors = errors
 	return that
 }
 

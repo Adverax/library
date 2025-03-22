@@ -4,17 +4,19 @@ import (
 	"context"
 	"errors"
 	"github.com/adverax/library/core"
+	"github.com/adverax/library/log"
 	"github.com/adverax/library/policy"
 	"github.com/adverax/library/sync"
 	"time"
 )
 
 type task struct {
-	action  Action
-	policy  policy.Policy
-	handler ErrorHandler
-	timer   Timer
-	wakeup  Trigger
+	action   Action
+	policy   policy.Policy
+	errors   ErrorHandler
+	timer    Timer
+	wakeup   Trigger
+	identity string
 }
 
 func (that *task) Execute(ctx context.Context) error {
@@ -23,7 +25,7 @@ func (that *task) Execute(ctx context.Context) error {
 		if errors.Is(err, core.ErrAbort) {
 			return nil
 		}
-		that.handler.HandleError(ctx, err)
+		that.errors.HandleError(ctx, err)
 		interval = time.Minute
 	}
 
@@ -52,7 +54,7 @@ func (that *task) Execute(ctx context.Context) error {
 			continue
 		}
 		if !errors.Is(err, core.ErrNoMatch) {
-			that.handler.HandleError(ctx, err)
+			that.errors.HandleError(ctx, err)
 			continue
 		}
 
@@ -61,16 +63,26 @@ func (that *task) Execute(ctx context.Context) error {
 			if errors.Is(err, core.ErrAbort) {
 				return nil
 			}
-			that.handler.HandleError(ctx, err)
+			that.errors.HandleError(ctx, err)
 			interval = time.Minute
 		}
 	}
 }
 
+func (that *task) LogEnter(ctx context.Context, logger log.Logger) {
+	logger.Infof(ctx, "Thread enter %s", that.identity)
+}
+
+func (that *task) LogLeave(ctx context.Context, logger log.Logger) {
+	logger.Infof(ctx, "Leave thread %s", that.identity)
+}
+
+func (that *task) LogError(ctx context.Context, logger log.Logger, err error) {
+	logger.Errorf(ctx, "Leave thread %s with error: %s", that.identity, err.Error())
+}
+
 func newTask() *task {
 	return &task{
-		handler: dummyErrorHandlerInstance,
-		policy:  policy.NewDefault(),
-		wakeup:  sync.NewTrigger(false),
+		wakeup: sync.NewTrigger(false),
 	}
 }
