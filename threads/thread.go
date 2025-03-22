@@ -42,20 +42,6 @@ type Action = policy.Action
 
 type ActionFunc = policy.ActionFunc
 
-// Activator is entity, that runs the action
-type Activator interface {
-	// Start new thread
-	Start(ctx context.Context, thread *Thread)
-	// Find thread by name
-	Find(name string) *Thread
-}
-
-// Manager is root entity for the three of threads
-type Manager interface {
-	Activator
-	Close()
-}
-
 type Thread struct {
 	sync.Mutex
 	parent     *Thread
