@@ -15,27 +15,27 @@ func NewPeriodicThreadBuilder() *PeriodicThreadBuilder {
 	}
 }
 
-func (that *PeriodicThreadBuilder) Identity(class, name string) *PeriodicThreadBuilder {
+func (that *PeriodicThreadBuilder) WithIdentity(class, name string) *PeriodicThreadBuilder {
 	that.thread.identity = Identity{Class: class, Name: name}
 	return that
 }
 
-func (that *PeriodicThreadBuilder) Action(action Action) *PeriodicThreadBuilder {
+func (that *PeriodicThreadBuilder) WithAction(action Action) *PeriodicThreadBuilder {
 	that.thread.task.action = action
 	return that
 }
 
-func (that *PeriodicThreadBuilder) Wakeup(wakeup Trigger) *PeriodicThreadBuilder {
+func (that *PeriodicThreadBuilder) WithWakeup(wakeup Trigger) *PeriodicThreadBuilder {
 	that.thread.task.wakeup = wakeup
 	return that
 }
 
-func (that *PeriodicThreadBuilder) Policy(policy policy.Policy) *PeriodicThreadBuilder {
+func (that *PeriodicThreadBuilder) WithPolicy(policy policy.Policy) *PeriodicThreadBuilder {
 	that.thread.policy = policy
 	return that
 }
 
-func (that *PeriodicThreadBuilder) ErrorHandler(errors ErrorHandler) *PeriodicThreadBuilder {
+func (that *PeriodicThreadBuilder) WithErrorHandler(errors ErrorHandler) *PeriodicThreadBuilder {
 	that.thread.errors = errors
 	return that
 }

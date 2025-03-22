@@ -15,22 +15,22 @@ func NewThreadBuilder() *ThreadBuilder {
 	}
 }
 
-func (that *ThreadBuilder) Identity(class, name string) *ThreadBuilder {
+func (that *ThreadBuilder) WithIdentity(class, name string) *ThreadBuilder {
 	that.thread.identity = Identity{Class: class, Name: name}
 	return that
 }
 
-func (that *ThreadBuilder) Action(action Action) *ThreadBuilder {
+func (that *ThreadBuilder) WithAction(action Action) *ThreadBuilder {
 	that.thread.task.action = action
 	return that
 }
 
-func (that *ThreadBuilder) Policy(policy policy.Policy) *ThreadBuilder {
+func (that *ThreadBuilder) WithPolicy(policy policy.Policy) *ThreadBuilder {
 	that.thread.policy = policy
 	return that
 }
 
-func (that *ThreadBuilder) ErrorHandler(errors ErrorHandler) *ThreadBuilder {
+func (that *ThreadBuilder) WithErrorHandler(errors ErrorHandler) *ThreadBuilder {
 	that.thread.errors = errors
 	return that
 }

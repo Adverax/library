@@ -35,17 +35,17 @@ func NewBuilder(ctx context.Context) *Builder {
 	}
 }
 
-func (that *Builder) Identity(class, name string) *Builder {
+func (that *Builder) WithIdentity(class, name string) *Builder {
 	that.engine.identity = Identity{Class: class, Name: name}
 	return that
 }
 
-func (that *Builder) ErrorHandler(errors ErrorHandler) *Builder {
+func (that *Builder) WithErrorHandler(errors ErrorHandler) *Builder {
 	that.engine.errors = errors
 	return that
 }
 
-func (that *Builder) Policy(policy policy.Policy) *Builder {
+func (that *Builder) WithPolicy(policy policy.Policy) *Builder {
 	that.engine.policy = policy
 	return that
 }

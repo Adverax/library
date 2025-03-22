@@ -23,8 +23,8 @@ func (s *ThreadBuilderShould) TestBuild_RequiredParams_ReturnThread() {
 	const name = "name"
 	action := ActionFunc(func(ctx context.Context) error { return nil })
 	thread, err := NewThreadBuilder().
-		Action(action).
-		Identity(class, name).
+		WithAction(action).
+		WithIdentity(class, name).
 		Build()
 	assert.NoError(s.T(), err)
 	assert.NotNil(s.T(), thread)
@@ -43,8 +43,8 @@ func (s *ThreadBuilderShould) TestBuild_Execute_BriefMethod() {
 	mngr, err := NewBuilder(ctx).Build()
 	require.NoError(s.T(), err)
 	thread, err := NewThreadBuilder().
-		Action(action).
-		Identity("class", "name").
+		WithAction(action).
+		WithIdentity("class", "name").
 		Build()
 	assert.NoError(s.T(), err)
 	assert.NotNil(s.T(), thread)
@@ -71,8 +71,8 @@ func (s *ThreadBuilderShould) TestBuild_Execute_LongMethod() {
 	mngr, err := NewBuilder(ctx).Build()
 	require.NoError(s.T(), err)
 	thread, err := NewThreadBuilder().
-		Action(action).
-		Identity("class", "name").
+		WithAction(action).
+		WithIdentity("class", "name").
 		Build()
 	assert.NoError(s.T(), err)
 	assert.NotNil(s.T(), thread)
