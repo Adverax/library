@@ -9,6 +9,8 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+
+	"github.com/adverax/library/filters"
 )
 
 // FileExists checks file existing.
@@ -53,7 +55,7 @@ func FileHash(filename string) (string, error) {
 func DirHash(
 	ctx context.Context,
 	source string,
-	filter MatchFilter,
+	filter filters.Filter,
 ) (string, error) {
 	hs := make(map[string]string)
 	files := make([]string, 0)
@@ -109,7 +111,7 @@ func DirHash(
 func CopyDir(
 	source string, // Source folder path
 	destination string, // Destination folder path
-	filter MatchFilter,
+	filter filters.Filter,
 ) error {
 	err := filepath.Walk(
 		source,
@@ -156,7 +158,7 @@ func CopyDir(
 
 func TraverseDir(
 	source string,
-	filter MatchFilter,
+	filter filters.Filter,
 	allowDir bool,
 ) (files []string, err error) {
 	e := filepath.Walk(
@@ -192,4 +194,9 @@ func TraverseDir(
 	}
 
 	return files, nil
+}
+
+// CurrentWorkDir returns current working directory
+func CurrentWorkDir() (string, error) {
+	return filepath.Abs(filepath.Dir(os.Args[0]))
 }
