@@ -14,11 +14,11 @@ func (that *NonCancelable) Execute(ctx context.Context, action Action) error {
 	return that.policy.Execute(ctx, action)
 }
 
-func NewNonCancelable(
+func NewPolicyNonCancelable(
 	policy Policy,
 ) *NonCancelable {
 	if policy == nil {
-		policy = dummyPolicy
+		policy = DefaultPolicy
 	}
 
 	return &NonCancelable{

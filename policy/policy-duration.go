@@ -18,7 +18,7 @@ type WithDuration struct {
 	wantInfo bool
 }
 
-func NewWithDuration(
+func NewPolicyWithDuration(
 	policy Policy,
 	logger log.Logger,
 	limit time.Duration,

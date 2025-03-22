@@ -7,10 +7,10 @@ import (
 )
 
 func ExamplePolicy() {
-	policy := NewWithRecovery(
-		NewWithExclusive(
-			NewWithContextValue(
-				NewWithTimeout(nil, time.Minute),
+	policy := NewPolicyWithRecovery(
+		NewPolicyWithExclusive(
+			NewPolicyWithContextValue(
+				NewPolicyWithTimeout(nil, time.Minute),
 				"my_key",
 				"my_value",
 			),

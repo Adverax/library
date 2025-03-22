@@ -49,7 +49,7 @@ type WithRateLimiter struct {
 	limiter RateLimiter
 }
 
-func NewWithRateLimiter(policy Policy, limiter RateLimiter) *WithRateLimiter {
+func NewPolicyWithRateLimiter(policy Policy, limiter RateLimiter) *WithRateLimiter {
 	return &WithRateLimiter{
 		policy:  policy,
 		limiter: limiter,

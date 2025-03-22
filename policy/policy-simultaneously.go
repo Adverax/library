@@ -15,7 +15,7 @@ type WithAsync struct {
 	control Control
 }
 
-func NewWithAsync(
+func NewPolicyWithAsync(
 	executor Executor,
 	control Control,
 ) *WithAsync {
@@ -49,7 +49,7 @@ type WithPool struct {
 	control Control
 }
 
-func NewWithPool(
+func NewPolicyWithPool(
 	executor Executor,
 	control Control,
 	size int,
@@ -94,16 +94,16 @@ func (that *WithPool) Execute(ctx context.Context, action Action) error {
 	return nil
 }
 
-func NewWithSimultaneously(
+func NewPolicyWithSimultaneously(
 	executor Executor,
 	control Control,
 	size int,
 ) Policy {
 	if size == 0 {
-		return NewWithAsync(executor, control)
+		return NewPolicyWithAsync(executor, control)
 	}
 
-	return NewWithPool(executor, control, size)
+	return NewPolicyWithPool(executor, control, size)
 }
 
 type dummyWaitGroup struct {

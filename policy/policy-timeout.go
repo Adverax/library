@@ -18,9 +18,9 @@ func (that *WithTimeout) Execute(ctx context.Context, action Action) error {
 	return that.policy.Execute(ctx2, action)
 }
 
-func NewWithTimeout(policy Policy, timeout time.Duration) *WithTimeout {
+func NewPolicyWithTimeout(policy Policy, timeout time.Duration) *WithTimeout {
 	if policy == nil {
-		policy = dummyPolicy
+		policy = DefaultPolicy
 	}
 
 	return &WithTimeout{

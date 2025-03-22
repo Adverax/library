@@ -25,9 +25,9 @@ func (that *WithRecovery) Execute(ctx context.Context, action Action) (err error
 	return that.policy.Execute(ctx, action)
 }
 
-func NewWithRecovery(policy Policy, logger log.Logger) *WithRecovery {
+func NewPolicyWithRecovery(policy Policy, logger log.Logger) *WithRecovery {
 	if policy == nil {
-		policy = dummyPolicy
+		policy = DefaultPolicy
 	}
 
 	return &WithRecovery{

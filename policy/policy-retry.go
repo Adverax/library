@@ -36,9 +36,9 @@ type WithRetry struct {
 	options RetryPolicyOptions
 }
 
-func NewWithRetry(policy Policy, options RetryPolicyOptions) *WithRetry {
+func NewPolicyWithRetry(policy Policy, options RetryPolicyOptions) *WithRetry {
 	if policy == nil {
-		policy = dummyPolicy
+		policy = DefaultPolicy
 	}
 
 	return &WithRetry{

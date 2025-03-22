@@ -20,13 +20,13 @@ func (that *WithTraceId) Execute(ctx context.Context, action Action) error {
 	return that.policy.Execute(ctx, action)
 }
 
-func NewWithTraceId(
+func NewPolicyWithTraceId(
 	policy Policy,
 	tracer Tracer,
 	info string,
 ) *WithTraceId {
 	if policy == nil {
-		policy = dummyPolicy
+		policy = DefaultPolicy
 	}
 
 	return &WithTraceId{

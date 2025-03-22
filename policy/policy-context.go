@@ -16,13 +16,13 @@ func (that *WithContextValue) Execute(ctx context.Context, action Action) error 
 	return that.policy.Execute(ctx, action)
 }
 
-func NewWithContextValue(
+func NewPolicyWithContextValue(
 	policy Policy,
 	key interface{},
 	value interface{},
 ) *WithContextValue {
 	if policy == nil {
-		policy = dummyPolicy
+		policy = DefaultPolicy
 	}
 
 	return &WithContextValue{

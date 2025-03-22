@@ -17,7 +17,7 @@ type WithLogging struct {
 	logger log.Logger
 }
 
-func NewWithLogging(policy Policy, logger log.Logger) *WithLogging {
+func NewPolicyWithLogging(policy Policy, logger log.Logger) *WithLogging {
 	return &WithLogging{
 		policy: policy,
 		logger: logger,

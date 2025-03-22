@@ -11,7 +11,7 @@ type WithExclusive struct {
 	sync.Mutex
 }
 
-func NewWithExclusive(policy Policy) *WithExclusive {
+func NewPolicyWithExclusive(policy Policy) *WithExclusive {
 	return &WithExclusive{policy: policy}
 }
 
