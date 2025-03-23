@@ -24,7 +24,7 @@ type components []*component
 type Application interface {
 	Init(ctx context.Context)
 	Done(ctx context.Context)
-	Run(ctx context.Context)
+	Run(ctx context.Context) error
 }
 
 func newApp(logger Logger) *App {
@@ -73,8 +73,9 @@ func (that *App) Done(ctx context.Context) {
 	}
 }
 
-func (that *App) Run(ctx context.Context) {
+func (that *App) Run(ctx context.Context) error {
 	<-ctx.Done()
+	return ctx.Err()
 }
 
 func (that *App) get(ctx context.Context, name string, builder func(ctx context.Context, app *App) *component) *component {
@@ -140,14 +141,14 @@ func Execute(
 	ctx context.Context,
 	constructor Constructor[Application],
 	options ...AppOption,
-) {
+) error {
 	opts := buildAppOptions(options...)
 
 	app, ctx := build(ctx, constructor, opts)
 	app.Init(ctx)
 	defer app.Done(ctx)
 
-	app.Run(ctx)
+	return app.Run(ctx)
 }
 
 // Build - build application
