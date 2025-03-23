@@ -14,7 +14,7 @@ var (
 )
 
 func AND(filters ...Filter) Filter {
-	var result filterAnd
+	var result FilterAnd
 	for _, f := range filters {
 		if f == nil {
 			continue
@@ -25,7 +25,7 @@ func AND(filters ...Filter) Filter {
 }
 
 func OR(filters ...Filter) Filter {
-	var result filterOr
+	var result FilterOr
 	for _, f := range filters {
 		if f == nil {
 			continue
