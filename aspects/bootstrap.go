@@ -26,6 +26,16 @@ type BootstrapNode[T any] struct {
 	bootstrap *Bootstrap[T]
 }
 
+func NewBootstrapNode[T any](
+	key string,
+	handler BootstrapHandler[T],
+) *BootstrapNode[T] {
+	return &BootstrapNode[T]{
+		key:     key,
+		handler: handler,
+	}
+}
+
 // Execute is a rule for execute bootstrap node
 func (that *BootstrapNode[T]) Execute(
 	ctx context.Context,
@@ -33,26 +43,6 @@ func (that *BootstrapNode[T]) Execute(
 ) error {
 	that.bootstrap.logger.Debugf(ctx, "BOOTSTRAP: %s", that.key)
 	return that.handler(ctx, env, that.next)
-}
-
-// Before is a rule for define anchor before anchor node
-func (that *BootstrapNode[T]) Before(anchor string) {
-	that.bootstrap.add(anchor, that, false)
-}
-
-// After is a rule for define anchor after anchor node
-func (that *BootstrapNode[T]) After(anchor string) {
-	that.bootstrap.add(anchor, that, true)
-}
-
-// First is a rule for define anchor as first node
-func (that *BootstrapNode[T]) First() {
-	that.bootstrap.adopt(0, that)
-}
-
-// Last is a rule for define anchor as last node
-func (that *BootstrapNode[T]) Last() {
-	that.bootstrap.adopt(-1, that)
 }
 
 // Bootstrap is a base struct for bootstrap
@@ -79,21 +69,34 @@ func (that *Bootstrap[T]) New(key string, handler BootstrapHandler[T]) *Bootstra
 	}
 }
 
-func (that *Bootstrap[T]) add(anchor string, node *BootstrapNode[T], after bool) {
-	index := that.getAddIndex(anchor, after)
-	that.adopt(index, node)
+func (that *Bootstrap[T]) AddFirst(node *BootstrapNode[T]) {
+	that.insert(0, node)
 }
 
-func (that *Bootstrap[T]) adopt(i int, node *BootstrapNode[T]) {
+func (that *Bootstrap[T]) AddLast(node *BootstrapNode[T]) {
+	that.insert(-1, node)
+}
+
+func (that *Bootstrap[T]) AddAfter(anchor string, node *BootstrapNode[T]) {
+	index := that.getAddIndex(anchor, true)
+	that.insert(index, node)
+}
+
+func (that *Bootstrap[T]) AddBefore(anchor string, node *BootstrapNode[T]) {
+	index := that.getAddIndex(anchor, false)
+	that.insert(index, node)
+}
+
+func (that *Bootstrap[T]) insert(index int, node *BootstrapNode[T]) {
 	node.bootstrap = that
-	switch i {
+	switch index {
 	case -1:
 		that.nodes = append(that.nodes, node)
 	case 0:
 		that.nodes = append([]*BootstrapNode[T]{node}, that.nodes...)
 	default:
-		nodes := append([]*BootstrapNode[T]{node}, that.nodes[i:]...)
-		nodes = append(that.nodes[:i], nodes...)
+		nodes := append([]*BootstrapNode[T]{node}, that.nodes[index:]...)
+		nodes = append(that.nodes[:index], nodes...)
 		that.nodes = nodes
 	}
 }
