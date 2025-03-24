@@ -1,0 +1,267 @@
+package repair
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+
+	"github.com/adverax/library/database/sqlite/sql"
+	"github.com/adverax/library/files"
+	"github.com/adverax/library/log"
+	"github.com/adverax/library/os/processes"
+)
+
+type Opener interface {
+	Open() (sql.DB, error)
+}
+
+type Migrator interface {
+	Apply(ctx context.Context, database sql.Database) error
+}
+
+type Engine struct {
+	allowCheck  bool
+	allowVacuum bool
+	filename    string
+	db          sql.Database
+	logger      log.Logger
+	migrator    Migrator
+	opener      Opener
+}
+
+func (that *Engine) Execute(ctx context.Context) error {
+	err := that.repair(ctx)
+	if err != nil {
+		return fmt.Errorf("repair: %w", err)
+	}
+
+	err = that.migrate(ctx)
+	if err != nil {
+		return fmt.Errorf("migrate: %w", err)
+	}
+
+	return nil
+}
+
+func (that *Engine) repair(ctx context.Context) error {
+	err := that.control(ctx)
+	if err == nil {
+		return nil
+	}
+
+	that.logger.WithError(err).Error(ctx, "CONTROL DATABASE")
+
+	_ = that.db.Close()
+	db, err := that.execRecover(ctx)
+	if err != nil {
+		return err
+	}
+
+	that.db.Mute(db)
+	return nil
+}
+
+func (that *Engine) control(ctx context.Context) error {
+	err := that.execCheck(ctx)
+	if err != nil {
+		return err
+	}
+
+	err = that.execVacuum(ctx)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (that *Engine) execCheck(ctx context.Context) error {
+	if !that.allowCheck {
+		return nil
+	}
+
+	fmt.Println("DATABASE: INTEGRITY CHECK...")
+	that.logger.Info(ctx, "DATABASE: INTEGRITY CHECK...")
+	const query = `PRAGMA integrity_check`
+	db, err := that.db.Connection()
+	if err != nil {
+		return err
+	}
+	_, err = db.ExecContext(ctx, query)
+	if err != nil {
+		return err
+	}
+	fmt.Println("DATABASE: INTEGRITY CHECK FINISHED")
+	that.logger.Info(ctx, "DATABASE: INTEGRITY CHECK FINISHED")
+	return nil
+}
+
+func (that *Engine) execVacuum(ctx context.Context) error {
+	if !that.allowVacuum {
+		return nil
+	}
+
+	fmt.Println("DATABASE: VACUUM...")
+	that.logger.Info(ctx, "DATABASE: VACUUM...")
+	const query = `VACUUM`
+	db, err := that.db.Connection()
+	if err != nil {
+		return err
+	}
+	_, err = db.ExecContext(ctx, query)
+	if err != nil {
+		return err
+	}
+	fmt.Println("DATABASE: VACUUM FINISHED")
+	that.logger.Info(ctx, "DATABASE: VACUUM FINISHED")
+	return nil
+}
+
+func (that *Engine) execRecover(ctx context.Context) (sql.DB, error) {
+	fmt.Println("DATABASE: REPAIRING...")
+	that.logger.Info(ctx, "DATABASE: REPAIRING...")
+
+	oldFileName := that.filename + ".old"
+	newFileName := that.filename + ".new"
+
+	_ = os.Remove(newFileName)
+	_ = os.Remove(oldFileName)
+
+	defer os.Remove(newFileName)
+	defer os.Rename(oldFileName, that.filename)
+	defer os.Remove(oldFileName)
+
+	err := that.doRecover(
+		ctx,
+		filepath.Dir(that.filename),
+		filepath.Base(that.filename),
+		filepath.Base(newFileName),
+	)
+	if err != nil {
+		return nil, fmt.Errorf("doRecover: %w", err)
+	}
+
+	fmt.Println("DATABASE: REPAIRED")
+	that.logger.Info(ctx, "DATABASE: REPAIRED")
+
+	err = os.Rename(that.filename, oldFileName)
+	if err != nil {
+		return nil, err
+	}
+
+	err = os.Rename(newFileName, that.filename)
+	if err != nil {
+		return nil, err
+	}
+
+	db, err := that.opener.Open()
+	if err != nil {
+		return nil, err
+	}
+
+	_ = os.Remove(oldFileName)
+
+	return db, nil
+}
+
+func (that *Engine) doRecover(
+	ctx context.Context,
+	wd string,
+	src string,
+	dst string,
+) error {
+	if !files.FileExists(filepath.Join(wd, "sqlite3.exe")) {
+		return fmt.Errorf("sqlite3.exe not found in %s", wd)
+	}
+
+	const temp = "drugs.dat"
+	tempFileName := filepath.Join(wd, temp)
+	_ = os.Remove(tempFileName)
+	defer os.Remove(tempFileName)
+
+	err := that.exportData(ctx, wd, src, temp)
+	if err != nil {
+		return fmt.Errorf("exportData: %w", err)
+	}
+
+	err = that.importData(ctx, wd, temp, dst)
+	if err != nil {
+		return fmt.Errorf("importData: %w", err)
+	}
+
+	return nil
+}
+
+func (that *Engine) migrate(ctx context.Context) error {
+	fmt.Println("APPLY DATABASE MIGRATIONS...")
+	that.logger.Info(ctx, "APPLY DATABASE MIGRATIONS...")
+
+	err := that.migrator.Apply(ctx, that.db)
+	if err != nil {
+		return fmt.Errorf("applyMigrations: %w", err)
+	}
+
+	fmt.Println("DATABASE MIGRATIONS APPLIED")
+	that.logger.Info(ctx, "DATABASE MIGRATIONS APPLIED")
+
+	return nil
+}
+
+func (that *Engine) exportData(ctx context.Context, wd string, src, dst string) error {
+	outfile, err := os.Create(filepath.Join(wd, dst))
+	if err != nil {
+		return err
+	}
+	defer outfile.Close()
+
+	cmd := exec.CommandContext(ctx, "./sqlite3.exe", src, ".recover")
+	cmd.Dir = wd
+	cmd.Stdout = outfile
+	processes.HideConsole(cmd)
+	err = cmd.Run()
+	if err != nil {
+		return fmt.Errorf("exec.Command: %w", err)
+	}
+
+	return nil
+}
+
+func (that *Engine) importData(ctx context.Context, wd string, src, dst string) error {
+	infile, err := os.Open(filepath.Join(wd, src))
+	if err != nil {
+		return err
+	}
+	defer infile.Close()
+
+	buf := bytes.NewBuffer(nil)
+	cmd := exec.CommandContext(ctx, "./sqlite3.exe", dst)
+	cmd.Dir = wd
+	cmd.Stdin = infile
+	cmd.Stderr = buf
+	processes.HideConsole(cmd)
+	err = cmd.Run()
+	if err != nil {
+		text := err.Error()
+		if text != "exit status 1" {
+			return fmt.Errorf("exec.Command: %w", err)
+		}
+	}
+
+	if buf.Len() != 0 {
+		lines := strings.Split(buf.String(), "\n")
+		for _, line := range lines {
+			line = strings.TrimSpace(line)
+			if line == "" {
+				continue
+			}
+			fmt.Println(line)
+			that.logger.Warning(ctx, line)
+		}
+	}
+
+	return nil
+}

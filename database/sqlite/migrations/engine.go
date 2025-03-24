@@ -23,8 +23,8 @@ type Parameters interface {
 }
 
 type Collector interface {
-	AddMigrationFunction(sequence string, action MigrationAction)
-	AddMigrationScript(sequence string, expression exprs.Expression)
+	AddFunction(sequence string, action MigrationAction)
+	AddScript(sequence string, expression exprs.Expression)
 }
 
 type migration struct {
@@ -52,15 +52,15 @@ type MigrationDefiner interface {
 
 type MigrationDefinerFunc func(ctx context.Context, migrator Collector) error
 
-func (fn MigrationDefinerFunc) DefineMigrations(ctx context.Context, migrator Collector) error {
+func (fn MigrationDefinerFunc) Define(ctx context.Context, migrator Collector) error {
 	return fn(ctx, migrator)
 }
 
-type Migrator struct {
+type Engine struct {
 	migrations map[string]*migration
 }
 
-func (that *Migrator) Migrate(ctx context.Context, db sql.Database, definers ...MigrationDefiner) error {
+func (that *Engine) Migrate(ctx context.Context, db sql.Database, definers ...MigrationDefiner) error {
 	for _, definer := range definers {
 		err := definer.DefineMigrations(ctx, that)
 		if err != nil {
@@ -68,22 +68,22 @@ func (that *Migrator) Migrate(ctx context.Context, db sql.Database, definers ...
 		}
 	}
 
-	return that.ApplyMigrations(ctx, db)
+	return that.Apply(ctx, db)
 }
 
-func (that *Migrator) ClearMigrations() {
+func (that *Engine) Clear() {
 	that.migrations = nil
 }
 
-func (that *Migrator) AddMigrationFunction(sequence string, action MigrationAction) {
+func (that *Engine) AddFunction(sequence string, action MigrationAction) {
 	that.append(sequence, action)
 }
 
-func (that *Migrator) AddMigrationScript(sequence string, script exprs.Expression) {
+func (that *Engine) AddScript(sequence string, script exprs.Expression) {
 	that.append(sequence, makeScriptAction(script))
 }
 
-func (that *Migrator) append(sequence string, action MigrationAction) {
+func (that *Engine) append(sequence string, action MigrationAction) {
 	if that.migrations == nil {
 		that.migrations = make(map[string]*migration)
 	}
@@ -96,7 +96,7 @@ func (that *Migrator) append(sequence string, action MigrationAction) {
 	}
 }
 
-func (that *Migrator) ApplyMigrations(ctx context.Context, database sql.Database) error {
+func (that *Engine) Apply(ctx context.Context, database sql.Database) error {
 	db, err := database.DB()
 	if err != nil {
 		return fmt.Errorf("Scope: %w", err)
@@ -110,7 +110,7 @@ func (that *Migrator) ApplyMigrations(ctx context.Context, database sql.Database
 	return that.execute(ctx, migrated, db)
 }
 
-func (that *Migrator) execute(ctx context.Context, last string, db sql.DB) error {
+func (that *Engine) execute(ctx context.Context, last string, db sql.DB) error {
 	var ms migrations
 	for _, m := range that.migrations {
 		ms = append(ms, m)
@@ -135,7 +135,7 @@ func (that *Migrator) execute(ctx context.Context, last string, db sql.DB) error
 	return nil
 }
 
-func (that *Migrator) getMigrationPoint(ctx context.Context, db sql.DB) (string, error) {
+func (that *Engine) getMigrationPoint(ctx context.Context, db sql.DB) (string, error) {
 	migrated, err := that.getMigration(ctx, db)
 	if err != nil {
 		_, err := that.buildTable(ctx, db)
@@ -158,7 +158,7 @@ func (that *Migrator) getMigrationPoint(ctx context.Context, db sql.DB) (string,
 	return migrated, nil
 }
 
-func (that *Migrator) IsNew(ctx context.Context, db sql.DB) (bool, error) {
+func (that *Engine) IsNew(ctx context.Context, db sql.DB) (bool, error) {
 	query := query.NewSelect().
 		Select(query.FIELD("sql")).
 		From(query.TABLE("sqlite_master")).
@@ -173,7 +173,7 @@ func (that *Migrator) IsNew(ctx context.Context, db sql.DB) (bool, error) {
 	return val == "", nil
 }
 
-func (that *Migrator) GetParam(ctx context.Context, db sql.DB, key string, defVal string) (string, error) {
+func (that *Engine) GetParam(ctx context.Context, db sql.DB, key string, defVal string) (string, error) {
 	query := query.NewSelect().
 		Select(query.FIELD("val")).
 		From(query.TABLE("bootstrap")).
@@ -188,7 +188,7 @@ func (that *Migrator) GetParam(ctx context.Context, db sql.DB, key string, defVa
 	return val, nil
 }
 
-func (that *Migrator) SetParam(ctx context.Context, db sql.DB, key string, val string) error {
+func (that *Engine) SetParam(ctx context.Context, db sql.DB, key string, val string) error {
 	query := query.NewInsert("bootstrap").
 		Columns("key", "val").
 		Values(exprs.VALUE(key), exprs.VALUE(val)).
@@ -198,15 +198,15 @@ func (that *Migrator) SetParam(ctx context.Context, db sql.DB, key string, val s
 	return err
 }
 
-func (that *Migrator) getMigration(ctx context.Context, db sql.DB) (string, error) {
+func (that *Engine) getMigration(ctx context.Context, db sql.DB) (string, error) {
 	return that.GetParam(ctx, db, paramMigration, "")
 }
 
-func (that *Migrator) setMigration(ctx context.Context, db sql.DB, value string) error {
+func (that *Engine) setMigration(ctx context.Context, db sql.DB, value string) error {
 	return that.SetParam(ctx, db, paramMigration, value)
 }
 
-func (that *Migrator) buildTable(ctx context.Context, db sql.DB) (bool, error) {
+func (that *Engine) buildTable(ctx context.Context, db sql.DB) (bool, error) {
 	query := query.NewSelect().
 		Select(query.FIELD("count(*)")).
 		From(query.TABLE("sqlite_master")).
@@ -247,4 +247,10 @@ func makeScriptAction(script exprs.Expression) MigrationAction {
 func CurrentTimestamp() string {
 	const format = "2006-01-02T15:04:05" // ISO 8601 - like 2024-04-05T11:48:13.3034143Z
 	return time.Now().Format(format)
+}
+
+func New() *Engine {
+	return &Engine{
+		migrations: make(map[string]*migration),
+	}
 }
