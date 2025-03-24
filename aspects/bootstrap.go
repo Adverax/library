@@ -45,6 +45,16 @@ func (that *BootstrapNode[T]) After(anchor string) {
 	that.bootstrap.add(anchor, that, true)
 }
 
+// First is a rule for define anchor as first node
+func (that *BootstrapNode[T]) First() {
+	that.bootstrap.adopt(0, that)
+}
+
+// Last is a rule for define anchor as last node
+func (that *BootstrapNode[T]) Last() {
+	that.bootstrap.adopt(-1, that)
+}
+
 // Bootstrap is a base struct for bootstrap
 type Bootstrap[T any] struct {
 	nodes  []*BootstrapNode[T]
@@ -70,27 +80,44 @@ func (that *Bootstrap[T]) New(key string, handler BootstrapHandler[T]) *Bootstra
 }
 
 func (that *Bootstrap[T]) add(anchor string, node *BootstrapNode[T], after bool) {
+	index := that.getAddIndex(anchor, after)
+	that.adopt(index, node)
+}
+
+func (that *Bootstrap[T]) adopt(i int, node *BootstrapNode[T]) {
 	node.bootstrap = that
-	for i, n := range that.nodes {
-		if n.key == anchor {
-			if after {
-				i++
-				if i == len(that.nodes) {
-					break
-				}
-			}
-			nodes := append([]*BootstrapNode[T]{node}, that.nodes[i:]...)
-			nodes = append(that.nodes[:i], nodes...)
-			that.nodes = nodes
-			return
-		}
+	switch i {
+	case -1:
+		that.nodes = append(that.nodes, node)
+	case 0:
+		that.nodes = append([]*BootstrapNode[T]{node}, that.nodes...)
+	default:
+		nodes := append([]*BootstrapNode[T]{node}, that.nodes[i:]...)
+		nodes = append(that.nodes[:i], nodes...)
+		that.nodes = nodes
+	}
+}
+
+func (that *Bootstrap[T]) getAddIndex(anchor string, after bool) int {
+	i := that.indexOf(anchor)
+	if i < 0 {
+		return -1
 	}
 
 	if after {
-		that.nodes = append(that.nodes, node)
-	} else {
-		that.nodes = append([]*BootstrapNode[T]{node}, that.nodes...)
+		i++
 	}
+
+	return i
+}
+
+func (that *Bootstrap[T]) indexOf(anchor string) int {
+	for i, n := range that.nodes {
+		if n.key == anchor {
+			return i
+		}
+	}
+	return -1
 }
 
 // Compile is a rule for compile bootstrap chain
