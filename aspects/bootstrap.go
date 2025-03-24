@@ -60,15 +60,6 @@ func NewBootstrap[T any](
 	}
 }
 
-// New is a rule for create new bootstrap node
-func (that *Bootstrap[T]) New(key string, handler BootstrapHandler[T]) *BootstrapNode[T] {
-	return &BootstrapNode[T]{
-		bootstrap: that,
-		key:       key,
-		handler:   handler,
-	}
-}
-
 func (that *Bootstrap[T]) AddFirst(node *BootstrapNode[T]) {
 	that.insert(0, node)
 }
