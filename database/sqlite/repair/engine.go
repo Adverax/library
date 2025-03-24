@@ -178,7 +178,7 @@ func (that *Engine) doRecover(
 		return fmt.Errorf("sqlite3.exe not found in %s", wd)
 	}
 
-	const temp = "drugs.dat"
+	const temp = "temp.dat"
 	tempFileName := filepath.Join(wd, temp)
 	_ = os.Remove(tempFileName)
 	defer os.Remove(tempFileName)
