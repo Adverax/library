@@ -215,11 +215,18 @@ func (that *Aspects[D, E]) Done(ctx context.Context, env E) error {
 }
 
 // NewAspects is a constructor for Aspects
-func NewAspects[D, E any](logger log.Logger, aspects ...Aspect[D, E]) *Aspects[D, E] {
+func NewAspects[D, E any](ctx context.Context, logger log.Logger, aspects ...Aspect[D, E]) (*Aspects[D, E], error) {
+	for _, aspect := range aspects {
+		err := di.SetVariable(ctx, aspect.Name(), aspect)
+		if err != nil {
+			return nil, err
+		}
+	}
+
 	return &Aspects[D, E]{
 		logger: logger,
 		items:  aspects,
-	}
+	}, nil
 }
 
 // GetEnvironment returns environment from context
