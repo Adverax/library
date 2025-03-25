@@ -35,11 +35,10 @@ type Engine struct {
 	allowVacuum bool
 	logger      log.Logger
 	migrator    Migrator
-	opener      Opener
 }
 
-func (that *Engine) Execute(ctx context.Context) (sql.DB, error) {
-	db, err := that.opener.Open(ctx)
+func (that *Engine) Execute(ctx context.Context, opener Opener) (sql.DB, error) {
+	db, err := opener.Open(ctx)
 	if err == nil {
 		err = that.control(ctx, db)
 		if err == nil {
@@ -52,22 +51,32 @@ func (that *Engine) Execute(ctx context.Context) (sql.DB, error) {
 		}
 	}
 
-	db, err = that.recover(ctx, err)
+	db, err = that.recover(ctx, opener, err)
 	if err != nil {
 		return nil, fmt.Errorf("recover: %w", err)
 	}
 
-	err = that.migrate(ctx, db)
+	err = that.execute(ctx, db, opener)
 	if err != nil {
-		return nil, fmt.Errorf("migrate: %w", err)
-	}
-
-	err = that.opener.Commit(ctx, db)
-	if err != nil {
-		return nil, fmt.Errorf("commit: %w", err)
+		_ = db.Close()
+		return nil, fmt.Errorf("execute: %w", err)
 	}
 
 	return db, nil
+}
+
+func (that *Engine) execute(ctx context.Context, db sql.DB, opener Opener) error {
+	err := that.migrate(ctx, db)
+	if err != nil {
+		return fmt.Errorf("migrate: %w", err)
+	}
+
+	err = opener.Commit(ctx, db)
+	if err != nil {
+		return fmt.Errorf("commit: %w", err)
+	}
+
+	return nil
 }
 
 func (that *Engine) control(ctx context.Context, db sql.DB) error {
@@ -118,11 +127,11 @@ func (that *Engine) vacuum(ctx context.Context, db sql.DB) error {
 	return nil
 }
 
-func (that *Engine) recover(ctx context.Context, err error) (sql.DB, error) {
+func (that *Engine) recover(ctx context.Context, opener Opener, err error) (sql.DB, error) {
 	fmt.Println("DATABASE: RECOVERING...")
 	that.logger.WithError(err).Info(ctx, "DATABASE: RECOVERING...")
 
-	filename := that.opener.FileName()
+	filename := opener.FileName()
 	oldFileName := filename + ".old"
 	newFileName := filename + ".new"
 
@@ -156,7 +165,7 @@ func (that *Engine) recover(ctx context.Context, err error) (sql.DB, error) {
 		return nil, err
 	}
 
-	db, err := that.opener.Build(ctx)
+	db, err := opener.Build(ctx)
 	if err != nil {
 		return nil, err
 	}
