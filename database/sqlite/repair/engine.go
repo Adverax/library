@@ -144,6 +144,7 @@ func (that *Engine) recover(ctx context.Context, opener Opener, err error) (sql.
 
 	err = that.doRecover(
 		ctx,
+		filepath.Dir(filename),
 		filepath.Base(filename),
 		filepath.Base(newFileName),
 	)
@@ -176,26 +177,26 @@ func (that *Engine) recover(ctx context.Context, opener Opener, err error) (sql.
 
 func (that *Engine) doRecover(
 	ctx context.Context,
+	wd string,
 	src string,
 	dst string,
 ) error {
-	dataDir := filepath.Base(dst)
-	doctor := filepath.Join(dataDir, files.Executable("sqlite3"))
+	doctor := filepath.Join(wd, files.Executable("sqlite3"))
 	if !files.FileExists(doctor) {
 		return fmt.Errorf("sqlite3.exe not found in %s", doctor)
 	}
 
 	const temp = "temp.dat"
-	tempFileName := filepath.Join(dataDir, temp)
+	tempFileName := filepath.Join(wd, temp)
 	_ = os.Remove(tempFileName)
 	defer os.Remove(tempFileName)
 
-	err := that.exportData(ctx, dataDir, doctor, src, temp)
+	err := that.exportData(ctx, wd, doctor, src, temp)
 	if err != nil {
 		return fmt.Errorf("exportData: %w", err)
 	}
 
-	err = that.importData(ctx, dataDir, doctor, temp, dst)
+	err = that.importData(ctx, wd, doctor, temp, dst)
 	if err != nil {
 		return fmt.Errorf("importData: %w", err)
 	}
