@@ -51,12 +51,14 @@ type Bootstrap struct {
 }
 
 // NewBootstrap is a constructor for Bootstrap
-func NewBootstrap(
-	logger log.Logger,
-) *Bootstrap {
+func NewBootstrap() *Bootstrap {
 	return &Bootstrap{
-		logger: logger,
+		logger: log.NewDummyLogger(),
 	}
+}
+
+func (that *Bootstrap) SetLogger(logger log.Logger) {
+	that.logger = logger
 }
 
 func (that *Bootstrap) AddFirst(node *BootstrapNode) {
