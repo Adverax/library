@@ -128,10 +128,18 @@ func (that *Engine) vacuum(ctx context.Context, db sql.DB) error {
 }
 
 func (that *Engine) recover(ctx context.Context, opener Opener, err error) (sql.DB, error) {
+	filename := opener.FileName()
+	if !files.FileExists(filename) {
+		err := os.MkdirAll(filepath.Dir(filename), 0755)
+		if err != nil {
+			return nil, err
+		}
+		return opener.Build(ctx)
+	}
+
 	fmt.Println("DATABASE: RECOVERING...")
 	that.logger.WithError(err).Info(ctx, "DATABASE: RECOVERING...")
 
-	filename := opener.FileName()
 	oldFileName := filename + ".old"
 	newFileName := filename + ".new"
 
