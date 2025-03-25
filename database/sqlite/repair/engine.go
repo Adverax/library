@@ -35,7 +35,6 @@ type Engine struct {
 	allowVacuum bool
 	logger      log.Logger
 	migrator    Migrator
-	wd          string
 }
 
 func (that *Engine) Execute(ctx context.Context, opener Opener) (sql.DB, error) {
@@ -180,22 +179,23 @@ func (that *Engine) doRecover(
 	src string,
 	dst string,
 ) error {
-	if !files.FileExists(that.getSqlite3()) {
-		return fmt.Errorf("sqlite3.exe not found in %s", that.wd)
+	dataDir := filepath.Base(dst)
+	doctor := filepath.Join(dataDir, files.Executable("sqlite3"))
+	if !files.FileExists(doctor) {
+		return fmt.Errorf("sqlite3.exe not found in %s", doctor)
 	}
 
 	const temp = "temp.dat"
-	dataDir := filepath.Base(dst)
 	tempFileName := filepath.Join(dataDir, temp)
 	_ = os.Remove(tempFileName)
 	defer os.Remove(tempFileName)
 
-	err := that.exportData(ctx, dataDir, src, temp)
+	err := that.exportData(ctx, dataDir, doctor, src, temp)
 	if err != nil {
 		return fmt.Errorf("exportData: %w", err)
 	}
 
-	err = that.importData(ctx, dataDir, temp, dst)
+	err = that.importData(ctx, dataDir, doctor, temp, dst)
 	if err != nil {
 		return fmt.Errorf("importData: %w", err)
 	}
@@ -218,14 +218,14 @@ func (that *Engine) migrate(ctx context.Context, db sql.DB) error {
 	return nil
 }
 
-func (that *Engine) exportData(ctx context.Context, wd string, src, dst string) error {
+func (that *Engine) exportData(ctx context.Context, wd string, doctor string, src, dst string) error {
 	outfile, err := os.Create(filepath.Join(wd, dst))
 	if err != nil {
 		return err
 	}
 	defer outfile.Close()
 
-	cmd := exec.CommandContext(ctx, "./sqlite3.exe", src, ".recover")
+	cmd := exec.CommandContext(ctx, doctor, src, ".recover")
 	cmd.Dir = wd
 	cmd.Stdout = outfile
 	processes.HideConsole(cmd)
@@ -237,7 +237,7 @@ func (that *Engine) exportData(ctx context.Context, wd string, src, dst string) 
 	return nil
 }
 
-func (that *Engine) importData(ctx context.Context, wd string, src, dst string) error {
+func (that *Engine) importData(ctx context.Context, wd string, doctor, src, dst string) error {
 	infile, err := os.Open(filepath.Join(wd, src))
 	if err != nil {
 		return err
@@ -245,7 +245,7 @@ func (that *Engine) importData(ctx context.Context, wd string, src, dst string) 
 	defer infile.Close()
 
 	buf := bytes.NewBuffer(nil)
-	cmd := exec.CommandContext(ctx, "./sqlite3.exe", dst)
+	cmd := exec.CommandContext(ctx, doctor, dst)
 	cmd.Dir = wd
 	cmd.Stdin = infile
 	cmd.Stderr = buf
@@ -271,8 +271,4 @@ func (that *Engine) importData(ctx context.Context, wd string, src, dst string) 
 	}
 
 	return nil
-}
-
-func (that *Engine) getSqlite3() string {
-	return filepath.Join(that.wd, files.Executable("sqlite3"))
 }
