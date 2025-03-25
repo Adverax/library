@@ -183,7 +183,9 @@ func (that *Engine) doRecover(
 ) error {
 	doctor := filepath.Join(wd, files.Executable("sqlite3"))
 	if !files.FileExists(doctor) {
-		return fmt.Errorf("sqlite3.exe not found in %s", doctor)
+		fmt.Println("DATABASE: RECOVERING SKIPPED (can't find sqlite3)")
+		that.logger.Info(ctx, "DATABASE: RECOVERING SKIPPED (can't find sqlite3)")
+		return nil
 	}
 
 	const temp = "temp.dat"
