@@ -42,7 +42,7 @@ func (that *Engine) Execute(ctx context.Context, opener Opener) (sql.DB, error) 
 	if err == nil {
 		err = that.control(ctx, db)
 		if err == nil {
-			return nil, nil
+			return db, nil
 		}
 
 		e := db.Close()
