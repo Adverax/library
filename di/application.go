@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/adverax/library/access"
 	"github.com/adverax/library/types/json"
+	"proxima/wfKeeper/lib/core"
 	"sync"
 )
 
@@ -194,6 +195,20 @@ func GetAppFromContext(ctx context.Context) *App {
 // SetAppToContext - set application to context
 func SetAppToContext(ctx context.Context, app *App) context.Context {
 	return context.WithValue(ctx, ApplicationContextKey, app)
+}
+
+// GetVariable - get variable from application context
+func GetVariable[T any](ctx context.Context, key string) (val T, err error) {
+	app := GetAppFromContext(ctx)
+	vars := app.Variables()
+	return core.GetValue[T](ctx, vars, key)
+}
+
+// SetVariable - set variable to application context
+func SetVariable[T any](ctx context.Context, key string, val T) error {
+	app := GetAppFromContext(ctx)
+	vars := app.Variables()
+	return vars.SetProperty(ctx, key, val)
 }
 
 func buildAppOptions(options ...AppOption) AppOptions {
