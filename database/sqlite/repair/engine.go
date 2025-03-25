@@ -18,7 +18,9 @@ import (
 type Opener interface {
 	// FileName returns database file name
 	FileName() string
-	// Open opens database
+	// Build builds new database
+	Build(ctx context.Context) (sql.DB, error)
+	// Open opens existing database
 	Open(ctx context.Context) (sql.DB, error)
 	// Commit commits database
 	Commit(ctx context.Context) error
@@ -154,7 +156,7 @@ func (that *Engine) recover(ctx context.Context, err error) (sql.DB, error) {
 		return nil, err
 	}
 
-	db, err := that.opener.Open(ctx)
+	db, err := that.opener.Build(ctx)
 	if err != nil {
 		return nil, err
 	}
