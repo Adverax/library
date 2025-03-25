@@ -23,7 +23,7 @@ type Opener interface {
 	// Open opens existing database
 	Open(ctx context.Context) (sql.DB, error)
 	// Commit commits database
-	Commit(ctx context.Context) error
+	Commit(ctx context.Context, db sql.DB) error
 }
 
 type Migrator interface {
@@ -62,7 +62,7 @@ func (that *Engine) Execute(ctx context.Context) (sql.DB, error) {
 		return nil, fmt.Errorf("migrate: %w", err)
 	}
 
-	err = that.opener.Commit(ctx)
+	err = that.opener.Commit(ctx, db)
 	if err != nil {
 		return nil, fmt.Errorf("commit: %w", err)
 	}
