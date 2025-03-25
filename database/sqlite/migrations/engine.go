@@ -13,9 +13,9 @@ const paramMigration = "migration"
 type MigrationAction func(ctx context.Context, scope sql.Scope) error
 
 type Parameters interface {
-	Initialize(ctx context.Context) (bool, error)
-	GetParam(ctx context.Context, key string, defVal string) (string, error)
-	SetParam(ctx context.Context, key string, val string) error
+	Initialize(ctx context.Context, db sql.DB) (bool, error)
+	GetParam(ctx context.Context, db sql.DB, key string, defVal string) (string, error)
+	SetParam(ctx context.Context, db sql.DB, key string, val string) error
 }
 
 type Collector interface {
@@ -55,10 +55,9 @@ func (fn MigrationDefinerFunc) Define(ctx context.Context, migrator Collector) e
 type Engine struct {
 	migrations map[string]*migration
 	parameters Parameters
-	db         sql.Database
 }
 
-func (that *Engine) Migrate(ctx context.Context, definers ...MigrationDefiner) error {
+func (that *Engine) Migrate(ctx context.Context, db sql.DB, definers ...MigrationDefiner) error {
 	for _, definer := range definers {
 		err := definer.DefineMigrations(ctx, that)
 		if err != nil {
@@ -66,7 +65,7 @@ func (that *Engine) Migrate(ctx context.Context, definers ...MigrationDefiner) e
 		}
 	}
 
-	return that.Apply(ctx)
+	return that.Apply(ctx, db)
 }
 
 func (that *Engine) Clear() {
@@ -94,26 +93,21 @@ func (that *Engine) append(sequence string, action MigrationAction) {
 	}
 }
 
-func (that *Engine) Apply(ctx context.Context) error {
-	migrated, err := that.getMigrationPoint(ctx)
+func (that *Engine) Apply(ctx context.Context, db sql.DB) error {
+	migrated, err := that.getMigrationPoint(ctx, db)
 	if err != nil {
 		return fmt.Errorf("getMigrationPoint: %w", err)
 	}
 
-	return that.execute(ctx, migrated)
+	return that.execute(ctx, db, migrated)
 }
 
-func (that *Engine) execute(ctx context.Context, last string) error {
+func (that *Engine) execute(ctx context.Context, db sql.DB, last string) error {
 	var ms migrations
 	for _, m := range that.migrations {
 		ms = append(ms, m)
 	}
 	sort.Sort(ms)
-
-	db, err := that.db.DB()
-	if err != nil {
-		return fmt.Errorf("Scope: %w", err)
-	}
 
 	for _, m := range ms {
 		if m.sequence <= last {
@@ -125,7 +119,7 @@ func (that *Engine) execute(ctx context.Context, last string) error {
 			return fmt.Errorf("migration action: %s, %w", m.sequence, err)
 		}
 
-		err = that.setMigration(ctx, m.sequence)
+		err = that.setMigration(ctx, db, m.sequence)
 		if err != nil {
 			return fmt.Errorf("setMigration: %s: %w", m.sequence, err)
 		}
@@ -134,10 +128,10 @@ func (that *Engine) execute(ctx context.Context, last string) error {
 	return nil
 }
 
-func (that *Engine) getMigrationPoint(ctx context.Context) (string, error) {
-	migrated, err := that.getMigration(ctx)
+func (that *Engine) getMigrationPoint(ctx context.Context, db sql.DB) (string, error) {
+	migrated, err := that.getMigration(ctx, db)
 	if err != nil {
-		_, err := that.parameters.Initialize(ctx)
+		_, err := that.parameters.Initialize(ctx, db)
 		if err != nil {
 			return "", fmt.Errorf("bootstrap.Initialize: %w", err)
 		}
@@ -148,12 +142,12 @@ func (that *Engine) getMigrationPoint(ctx context.Context) (string, error) {
 	return migrated, nil
 }
 
-func (that *Engine) getMigration(ctx context.Context) (string, error) {
-	return that.parameters.GetParam(ctx, paramMigration, "")
+func (that *Engine) getMigration(ctx context.Context, db sql.DB) (string, error) {
+	return that.parameters.GetParam(ctx, db, paramMigration, "")
 }
 
-func (that *Engine) setMigration(ctx context.Context, value string) error {
-	return that.parameters.SetParam(ctx, paramMigration, value)
+func (that *Engine) setMigration(ctx context.Context, db sql.DB, value string) error {
+	return that.parameters.SetParam(ctx, db, paramMigration, value)
 }
 
 func makeScriptAction(script exprs.Expression) MigrationAction {

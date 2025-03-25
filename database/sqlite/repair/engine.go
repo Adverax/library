@@ -20,58 +20,51 @@ type Opener interface {
 }
 
 type Migrator interface {
-	Apply(ctx context.Context, database sql.Database) error
+	Apply(ctx context.Context, database sql.DB) error
 }
 
 type Engine struct {
 	allowCheck  bool
 	allowVacuum bool
 	filename    string
-	db          sql.Database
 	logger      log.Logger
 	migrator    Migrator
 	opener      Opener
 }
 
-func (that *Engine) Execute(ctx context.Context) error {
-	err := that.repair(ctx)
+func (that *Engine) Execute(ctx context.Context, db sql.DB) (sql.DB, error) {
+	db, err := that.repair(ctx, db)
 	if err != nil {
-		return fmt.Errorf("repair: %w", err)
+		return nil, fmt.Errorf("repair: %w", err)
 	}
 
-	err = that.migrate(ctx)
+	err = that.migrate(ctx, db)
 	if err != nil {
-		return fmt.Errorf("migrate: %w", err)
+		return nil, fmt.Errorf("migrate: %w", err)
 	}
 
-	return nil
+	return db, nil
 }
 
-func (that *Engine) repair(ctx context.Context) error {
-	err := that.control(ctx)
+func (that *Engine) repair(ctx context.Context, db sql.DB) (sql.DB, error) {
+	err := that.control(ctx, db)
 	if err == nil {
-		return nil
+		return nil, nil
 	}
 
 	that.logger.WithError(err).Error(ctx, "CONTROL DATABASE")
 
-	_ = that.db.Close()
-	db, err := that.execRecover(ctx)
-	if err != nil {
-		return err
-	}
-
-	that.db.Mute(db)
-	return nil
+	_ = db.Close()
+	return that.execRecover(ctx, db)
 }
 
-func (that *Engine) control(ctx context.Context) error {
-	err := that.execCheck(ctx)
+func (that *Engine) control(ctx context.Context, db sql.DB) error {
+	err := that.execCheck(ctx, db)
 	if err != nil {
 		return err
 	}
 
-	err = that.execVacuum(ctx)
+	err = that.execVacuum(ctx, db)
 	if err != nil {
 		return err
 	}
@@ -79,7 +72,7 @@ func (that *Engine) control(ctx context.Context) error {
 	return nil
 }
 
-func (that *Engine) execCheck(ctx context.Context) error {
+func (that *Engine) execCheck(ctx context.Context, db sql.DB) error {
 	if !that.allowCheck {
 		return nil
 	}
@@ -87,11 +80,7 @@ func (that *Engine) execCheck(ctx context.Context) error {
 	fmt.Println("DATABASE: INTEGRITY CHECK...")
 	that.logger.Info(ctx, "DATABASE: INTEGRITY CHECK...")
 	const query = `PRAGMA integrity_check`
-	db, err := that.db.Connection()
-	if err != nil {
-		return err
-	}
-	_, err = db.ExecContext(ctx, query)
+	_, err := db.Exec(ctx, query)
 	if err != nil {
 		return err
 	}
@@ -100,7 +89,7 @@ func (that *Engine) execCheck(ctx context.Context) error {
 	return nil
 }
 
-func (that *Engine) execVacuum(ctx context.Context) error {
+func (that *Engine) execVacuum(ctx context.Context, db sql.DB) error {
 	if !that.allowVacuum {
 		return nil
 	}
@@ -108,11 +97,7 @@ func (that *Engine) execVacuum(ctx context.Context) error {
 	fmt.Println("DATABASE: VACUUM...")
 	that.logger.Info(ctx, "DATABASE: VACUUM...")
 	const query = `VACUUM`
-	db, err := that.db.Connection()
-	if err != nil {
-		return err
-	}
-	_, err = db.ExecContext(ctx, query)
+	_, err := db.Exec(ctx, query)
 	if err != nil {
 		return err
 	}
@@ -121,7 +106,7 @@ func (that *Engine) execVacuum(ctx context.Context) error {
 	return nil
 }
 
-func (that *Engine) execRecover(ctx context.Context) (sql.DB, error) {
+func (that *Engine) execRecover(ctx context.Context, db sql.DB) (sql.DB, error) {
 	fmt.Println("DATABASE: REPAIRING...")
 	that.logger.Info(ctx, "DATABASE: REPAIRING...")
 
@@ -158,7 +143,7 @@ func (that *Engine) execRecover(ctx context.Context) (sql.DB, error) {
 		return nil, err
 	}
 
-	db, err := that.opener.Open()
+	db, err = that.opener.Open()
 	if err != nil {
 		return nil, err
 	}
@@ -196,11 +181,11 @@ func (that *Engine) doRecover(
 	return nil
 }
 
-func (that *Engine) migrate(ctx context.Context) error {
+func (that *Engine) migrate(ctx context.Context, db sql.DB) error {
 	fmt.Println("APPLY DATABASE MIGRATIONS...")
 	that.logger.Info(ctx, "APPLY DATABASE MIGRATIONS...")
 
-	err := that.migrator.Apply(ctx, that.db)
+	err := that.migrator.Apply(ctx, db)
 	if err != nil {
 		return fmt.Errorf("applyMigrations: %w", err)
 	}
