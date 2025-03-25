@@ -57,17 +57,6 @@ type Engine struct {
 	parameters Parameters
 }
 
-func (that *Engine) Migrate(ctx context.Context, db sql.DB, definers ...MigrationDefiner) error {
-	for _, definer := range definers {
-		err := definer.DefineMigrations(ctx, that)
-		if err != nil {
-			return err
-		}
-	}
-
-	return that.Apply(ctx, db)
-}
-
 func (that *Engine) Clear() {
 	that.migrations = nil
 }
@@ -91,6 +80,16 @@ func (that *Engine) append(sequence string, action MigrationAction) {
 		sequence: sequence,
 		action:   action,
 	}
+}
+
+func (that *Engine) Define(ctx context.Context, definers ...MigrationDefiner) error {
+	for _, definer := range definers {
+		err := definer.DefineMigrations(ctx, that)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (that *Engine) Apply(ctx context.Context, db sql.DB) error {
