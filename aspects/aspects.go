@@ -73,6 +73,10 @@ type Aspects[D, E any] struct {
 	logger log.Logger
 }
 
+func (that *Aspects[D, E]) SetLogger(logger log.Logger) {
+	that.logger = logger
+}
+
 func (that *Aspects[D, E]) Add(aspect Aspect[D, E]) {
 	that.items = append(that.items, aspect)
 }
