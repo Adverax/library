@@ -181,7 +181,7 @@ func (that *Engine) doRecover(
 	src string,
 	dst string,
 ) error {
-	if !files.FileExists(filepath.Join(wd, "sqlite3.exe")) {
+	if !files.FileExists(filepath.Join(wd, files.Executable("sqlite3"))) {
 		return fmt.Errorf("sqlite3.exe not found in %s", wd)
 	}
 
