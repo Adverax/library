@@ -7,85 +7,79 @@ import (
 	"github.com/adverax/library/log"
 )
 
-const (
-	EnvKey = "environment"
-)
-
 // Aspect is a base interface for aspect
-type Aspect[D, E any] interface {
+type Aspect interface {
 	// Name returns name of aspect
 	Name() string
 	// Bootstrap is rule for define bootstrap chain
-	Bootstrap(ctx context.Context, defs D) error
+	Bootstrap(ctx context.Context) error
 	// Define is primary rule for define aspect's entities
-	Define(ctx context.Context, env E) error
-	// Cleanup is rule for cleanup aspect's entities
-	Cleanup(ctx context.Context, env E) error
+	Define(ctx context.Context) error
 	// Init is rule for initialize aspect
-	Init(ctx context.Context, env E) error
+	Init(ctx context.Context) error
 	// Done is rule for finalize aspect
-	Done(ctx context.Context, env E) error
+	Done(ctx context.Context) error
 	// Apply is finally rule for apply aspect. Here we can make components and activate listeners
-	Apply(ctx context.Context, env E) error
+	Apply(ctx context.Context) error
 	// Recovery is rule for recovery aspect after restart
-	Recovery(ctx context.Context, env E) error
+	Recovery(ctx context.Context) error
 }
 
 // CustomAspect is a base struct for custom aspect
-type CustomAspect[D, E any] struct {
+type CustomAspect struct {
 }
 
-func (asp *CustomAspect[D, E]) Name() string {
-	return "CustomAspect"
+func (asp *CustomAspect) Name() string {
+	return "aspect.custom"
 }
 
-func (asp *CustomAspect[D, E]) Bootstrap(ctx context.Context, defs D) error {
+func (asp *CustomAspect) Bootstrap(ctx context.Context) error {
 	return nil
 }
 
-func (asp *CustomAspect[D, E]) Define(ctx context.Context, env E) error {
+func (asp *CustomAspect) Define(ctx context.Context) error {
 	return nil
 }
 
-func (asp *CustomAspect[D, E]) Cleanup(ctx context.Context, env E) error {
+func (asp *CustomAspect) Cleanup(ctx context.Context) error {
 	return nil
 }
 
-func (asp *CustomAspect[D, E]) Init(ctx context.Context, env E) error {
+func (asp *CustomAspect) Init(ctx context.Context) error {
 	return nil
 }
 
-func (asp *CustomAspect[D, E]) Done(ctx context.Context, env E) error {
+func (asp *CustomAspect) Done(ctx context.Context) error {
 	return nil
 }
 
-func (asp *CustomAspect[D, E]) Apply(ctx context.Context, env E) error {
+func (asp *CustomAspect) Apply(ctx context.Context) error {
 	return nil
 }
 
-func (asp *CustomAspect[D, E]) Recovery(ctx context.Context, env E) error {
+func (asp *CustomAspect) Recovery(ctx context.Context) error {
 	return nil
 }
 
 // Aspects is a collection of aspects
-type Aspects[D, E any] struct {
-	items  []Aspect[D, E]
+type Aspects struct {
+	items  []Aspect
 	logger log.Logger
 }
 
-func (that *Aspects[D, E]) SetLogger(logger log.Logger) {
+func (that *Aspects) SetLogger(logger log.Logger) {
 	that.logger = logger
 }
 
-func (that *Aspects[D, E]) Add(aspect Aspect[D, E]) {
+func (that *Aspects) Add(aspect Aspect) {
 	that.items = append(that.items, aspect)
 }
 
-func (that *Aspects[D, E]) Bootstrap(ctx context.Context, defs D) error {
+func (that *Aspects) Bootstrap(ctx context.Context) error {
 	for _, aspect := range that.items {
 		name := aspect.Name()
 		that.logger.Debugf(ctx, "ASPECT.BOOTSTRAP: %s", name)
-		err := aspect.Bootstrap(ctx, defs)
+		err := aspect.Bootstrap(ctx)
 		if err != nil {
 			return fmt.Errorf("Error in bootstrap of aspect %q: %w", name, err)
 		}
@@ -94,16 +88,11 @@ func (that *Aspects[D, E]) Bootstrap(ctx context.Context, defs D) error {
 	return nil
 }
 
-func (that *Aspects[D, E]) Define(ctx context.Context, env E) error {
-	err := di.GetAppFromContext(ctx).Variables().SetProperty(ctx, EnvKey, env)
-	if err != nil {
-		return fmt.Errorf("SetProperty: %w", err)
-	}
-
+func (that *Aspects) Define(ctx context.Context) error {
 	for _, aspect := range that.items {
 		name := aspect.Name()
 		that.logger.Debugf(ctx, "ASPECT.DEFINE: %s", name)
-		err := aspect.Define(ctx, env)
+		err := aspect.Define(ctx)
 		if err != nil {
 			return fmt.Errorf("Error in aspect definition %q: %w", name, err)
 		}
@@ -112,23 +101,12 @@ func (that *Aspects[D, E]) Define(ctx context.Context, env E) error {
 	return nil
 }
 
-func (that *Aspects[D, E]) Recovery(ctx context.Context, env E) error {
-	vars := di.GetAppFromContext(ctx).Variables()
-	err := vars.SetProperty(ctx, EnvKey, env)
-	if err != nil {
-		return fmt.Errorf("SetProperty: %w", err)
-	}
-
+func (that *Aspects) Recovery(ctx context.Context) error {
 	for _, aspect := range that.items {
 		name := aspect.Name()
 		that.logger.Debugf(ctx, "ASPECT.RECOVERY: %s", name)
 
-		err := vars.SetProperty(ctx, name, aspect)
-		if err != nil {
-			return fmt.Errorf("Registration error for aspect %q: %w", name, err)
-		}
-
-		err = aspect.Recovery(ctx, env)
+		err := aspect.Recovery(ctx)
 		if err != nil {
 			return fmt.Errorf("Error in recovery of aspect %q: %w", name, err)
 		}
@@ -137,40 +115,12 @@ func (that *Aspects[D, E]) Recovery(ctx context.Context, env E) error {
 	return nil
 }
 
-func (that *Aspects[D, E]) Cleanup(ctx context.Context, env E) error {
-	err := di.GetAppFromContext(ctx).Variables().SetProperty(ctx, EnvKey, env)
-	if err != nil {
-		return fmt.Errorf("SetProperty: %w", err)
-	}
-
-	for _, aspect := range that.items {
-		name := aspect.Name()
-		that.logger.Debugf(ctx, "ASPECT.CLEANUP: %s", name)
-		err := aspect.Cleanup(ctx, env)
-		if err != nil {
-			return fmt.Errorf("Error in cleanup of aspect %q: %w", name, err)
-		}
-	}
-	return nil
-}
-
-func (that *Aspects[D, E]) Apply(ctx context.Context, env E) error {
-	vars := di.GetAppFromContext(ctx).Variables()
-	err := vars.SetProperty(ctx, EnvKey, env)
-	if err != nil {
-		return fmt.Errorf("SetProperty: %w", err)
-	}
-
+func (that *Aspects) Apply(ctx context.Context) error {
 	for _, aspect := range that.items {
 		name := aspect.Name()
 		that.logger.Debugf(ctx, "ASPECT.APPLY: %s", name)
 
-		err := vars.SetProperty(ctx, name, aspect)
-		if err != nil {
-			return fmt.Errorf("Registration error for aspect %q: %w", name, err)
-		}
-
-		err = aspect.Apply(ctx, env)
+		err := aspect.Apply(ctx)
 		if err != nil {
 			return fmt.Errorf("Error in apply of aspect %q: %w", name, err)
 		}
@@ -178,16 +128,12 @@ func (that *Aspects[D, E]) Apply(ctx context.Context, env E) error {
 	return nil
 }
 
-func (that *Aspects[D, E]) Init(ctx context.Context, env E) error {
-	err := di.GetAppFromContext(ctx).Variables().SetProperty(ctx, EnvKey, env)
-	if err != nil {
-		return fmt.Errorf("SetProperty: %w", err)
-	}
-
+func (that *Aspects) Init(ctx context.Context) error {
 	for _, aspect := range that.items {
 		name := aspect.Name()
 		that.logger.Debugf(ctx, "ASPECT.INIT: %s", name)
-		err := aspect.Init(ctx, env)
+
+		err := aspect.Init(ctx)
 		if err != nil {
 			return fmt.Errorf("Error in migrations of aspect %q: %w", name, err)
 		}
@@ -196,16 +142,12 @@ func (that *Aspects[D, E]) Init(ctx context.Context, env E) error {
 	return nil
 }
 
-func (that *Aspects[D, E]) Done(ctx context.Context, env E) error {
-	err := di.GetAppFromContext(ctx).Variables().SetProperty(ctx, EnvKey, env)
-	if err != nil {
-		return fmt.Errorf("SetProperty: %w", err)
-	}
-
+func (that *Aspects) Done(ctx context.Context) error {
 	for _, aspect := range that.items {
 		name := aspect.Name()
 		that.logger.Debugf(ctx, "ASPECT.DONE: %s", name)
-		err := aspect.Done(ctx, env)
+
+		err := aspect.Done(ctx)
 		if err != nil {
 			that.logger.Error(ctx, "Error in done of aspect %q: %w", name, err)
 		}
@@ -215,7 +157,7 @@ func (that *Aspects[D, E]) Done(ctx context.Context, env E) error {
 }
 
 // NewAspects is a constructor for Aspects
-func NewAspects[D, E any](ctx context.Context, logger log.Logger, aspects ...Aspect[D, E]) (*Aspects[D, E], error) {
+func NewAspects(ctx context.Context, aspects ...Aspect) (*Aspects, error) {
 	for _, aspect := range aspects {
 		err := di.SetVariable(ctx, aspect.Name(), aspect)
 		if err != nil {
@@ -223,17 +165,8 @@ func NewAspects[D, E any](ctx context.Context, logger log.Logger, aspects ...Asp
 		}
 	}
 
-	return &Aspects[D, E]{
-		logger: logger,
+	return &Aspects{
+		logger: log.NewDummyLogger(),
 		items:  aspects,
 	}, nil
-}
-
-// GetEnvironment returns environment from context
-func GetEnvironment[T any](ctx context.Context) (env T, err error) {
-	val, err := di.GetAppFromContext(ctx).Variables().GetProperty(ctx, EnvKey)
-	if err != nil {
-		return env, err
-	}
-	return val.(T), nil
 }
