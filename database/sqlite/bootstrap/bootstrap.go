@@ -1,4 +1,4 @@
-package parameters
+package bootstrap
 
 import (
 	"context"

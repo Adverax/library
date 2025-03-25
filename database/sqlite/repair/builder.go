@@ -2,7 +2,6 @@ package repair
 
 import (
 	"fmt"
-	"github.com/adverax/library/database/sqlite/sql"
 	"github.com/adverax/library/log"
 )
 
@@ -23,16 +22,6 @@ func (that *Builder) WithAllowCheck(allowCheck bool) *Builder {
 
 func (that *Builder) WithAllowVacuum(allowVacuum bool) *Builder {
 	that.engine.allowVacuum = allowVacuum
-	return that
-}
-
-func (that *Builder) WithFilename(filename string) *Builder {
-	that.engine.filename = filename
-	return that
-}
-
-func (that *Builder) WithDatabase(db sql.Database) *Builder {
-	that.engine.db = db
 	return that
 }
 
@@ -60,14 +49,6 @@ func (that *Builder) Build() (*Engine, error) {
 }
 
 func (that *Builder) checkRequiredFields() error {
-	if that.engine.filename == "" {
-		return ErrFieldFilenameRequired
-	}
-
-	if that.engine.db == nil {
-		return ErrFieldDatabaseRequired
-	}
-
 	if that.engine.logger == nil {
 		return ErrFieldLoggerRequired
 	}
@@ -84,8 +65,6 @@ func (that *Builder) checkRequiredFields() error {
 }
 
 var (
-	ErrFieldFilenameRequired = fmt.Errorf("filename is required")
-	ErrFieldDatabaseRequired = fmt.Errorf("database is required")
 	ErrFieldLoggerRequired   = fmt.Errorf("logger is required")
 	ErrFieldMigratorRequired = fmt.Errorf("migrator is required")
 	ErrFieldOpenerRequired   = fmt.Errorf("opener is required")

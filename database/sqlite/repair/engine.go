@@ -16,7 +16,12 @@ import (
 )
 
 type Opener interface {
-	Open() (sql.DB, error)
+	// FileName returns database file name
+	FileName() string
+	// Open opens database
+	Open(ctx context.Context) (sql.DB, error)
+	// Commit commits database
+	Commit(ctx context.Context) error
 }
 
 type Migrator interface {
@@ -26,21 +31,36 @@ type Migrator interface {
 type Engine struct {
 	allowCheck  bool
 	allowVacuum bool
-	filename    string
 	logger      log.Logger
 	migrator    Migrator
 	opener      Opener
 }
 
-func (that *Engine) Execute(ctx context.Context, db sql.DB) (sql.DB, error) {
-	db, err := that.repair(ctx, db)
-	if err != nil {
-		return nil, fmt.Errorf("repair: %w", err)
+func (that *Engine) Execute(ctx context.Context) (sql.DB, error) {
+	db, err := that.opener.Open(ctx)
+	if err == nil {
+		db, err = that.repair(ctx, db)
+		if err != nil {
+			return nil, fmt.Errorf("repair: %w", err)
+		}
+	} else {
+		fmt.Println("DATABASE: open error:", err)
+		that.logger.WithError(err).Error(ctx, "DATABASE: OPEN ERROR")
+
+		db, err = that.execRecover(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("recover: %w", err)
+		}
 	}
 
 	err = that.migrate(ctx, db)
 	if err != nil {
 		return nil, fmt.Errorf("migrate: %w", err)
+	}
+
+	err = that.opener.Commit(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("commit: %w", err)
 	}
 
 	return db, nil
@@ -52,10 +72,15 @@ func (that *Engine) repair(ctx context.Context, db sql.DB) (sql.DB, error) {
 		return nil, nil
 	}
 
-	that.logger.WithError(err).Error(ctx, "CONTROL DATABASE")
+	fmt.Println("DATABASE: REPAIRING...")
+	that.logger.WithError(err).Error(ctx, "REPAIRING DATABASE...")
 
-	_ = db.Close()
-	return that.execRecover(ctx, db)
+	err = db.Close()
+	if err != nil {
+		return nil, err
+	}
+
+	return that.execRecover(ctx)
 }
 
 func (that *Engine) control(ctx context.Context, db sql.DB) error {
@@ -106,44 +131,45 @@ func (that *Engine) execVacuum(ctx context.Context, db sql.DB) error {
 	return nil
 }
 
-func (that *Engine) execRecover(ctx context.Context, db sql.DB) (sql.DB, error) {
-	fmt.Println("DATABASE: REPAIRING...")
-	that.logger.Info(ctx, "DATABASE: REPAIRING...")
+func (that *Engine) execRecover(ctx context.Context) (sql.DB, error) {
+	fmt.Println("DATABASE: RECOVERING...")
+	that.logger.Info(ctx, "DATABASE: RECOVERING...")
 
-	oldFileName := that.filename + ".old"
-	newFileName := that.filename + ".new"
+	filename := that.opener.FileName()
+	oldFileName := filename + ".old"
+	newFileName := filename + ".new"
 
 	_ = os.Remove(newFileName)
 	_ = os.Remove(oldFileName)
 
 	defer os.Remove(newFileName)
-	defer os.Rename(oldFileName, that.filename)
+	defer os.Rename(oldFileName, filename)
 	defer os.Remove(oldFileName)
 
 	err := that.doRecover(
 		ctx,
-		filepath.Dir(that.filename),
-		filepath.Base(that.filename),
+		filepath.Dir(filename),
+		filepath.Base(filename),
 		filepath.Base(newFileName),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("doRecover: %w", err)
 	}
 
-	fmt.Println("DATABASE: REPAIRED")
-	that.logger.Info(ctx, "DATABASE: REPAIRED")
+	fmt.Println("DATABASE: RECOVERED")
+	that.logger.Info(ctx, "DATABASE: RECOVERED")
 
-	err = os.Rename(that.filename, oldFileName)
+	err = os.Rename(filename, oldFileName)
 	if err != nil {
 		return nil, err
 	}
 
-	err = os.Rename(newFileName, that.filename)
+	err = os.Rename(newFileName, filename)
 	if err != nil {
 		return nil, err
 	}
 
-	db, err = that.opener.Open()
+	db, err := that.opener.Open(ctx)
 	if err != nil {
 		return nil, err
 	}
