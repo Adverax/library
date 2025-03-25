@@ -35,11 +35,6 @@ func (that *Builder) WithMigrator(migrator Migrator) *Builder {
 	return that
 }
 
-func (that *Builder) WithOpener(opener Opener) *Builder {
-	that.engine.opener = opener
-	return that
-}
-
 func (that *Builder) Build() (*Engine, error) {
 	if err := that.checkRequiredFields(); err != nil {
 		return nil, err
@@ -57,15 +52,10 @@ func (that *Builder) checkRequiredFields() error {
 		return ErrFieldMigratorRequired
 	}
 
-	if that.engine.opener == nil {
-		return ErrFieldOpenerRequired
-	}
-
 	return nil
 }
 
 var (
 	ErrFieldLoggerRequired   = fmt.Errorf("logger is required")
 	ErrFieldMigratorRequired = fmt.Errorf("migrator is required")
-	ErrFieldOpenerRequired   = fmt.Errorf("opener is required")
 )
