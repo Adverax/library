@@ -48,3 +48,7 @@ func CopyFile(src, dst string) error {
 	//log.Println("MODE", info.Mode())
 	return nil
 }
+
+func Executable(name string) string {
+	return name
+}

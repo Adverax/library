@@ -4,6 +4,7 @@
 package files
 
 import (
+	"strings"
 	"syscall"
 	"unsafe"
 )
@@ -26,4 +27,11 @@ func CopyFile(src, dst string) error {
 		return err
 	}
 	return nil
+}
+
+func Executable(name string) string {
+	if strings.HasSuffix(name, ".exe") {
+		return name
+	}
+	return name + ".exe"
 }
