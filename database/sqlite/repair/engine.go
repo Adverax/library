@@ -35,6 +35,7 @@ type Engine struct {
 	allowVacuum bool
 	logger      log.Logger
 	migrator    Migrator
+	wd          string
 }
 
 func (that *Engine) Execute(ctx context.Context, opener Opener) (sql.DB, error) {
@@ -128,18 +129,10 @@ func (that *Engine) vacuum(ctx context.Context, db sql.DB) error {
 }
 
 func (that *Engine) recover(ctx context.Context, opener Opener, err error) (sql.DB, error) {
-	filename := opener.FileName()
-	if !files.FileExists(filename) {
-		err := os.MkdirAll(filepath.Dir(filename), 0755)
-		if err != nil {
-			return nil, err
-		}
-		return opener.Build(ctx)
-	}
-
 	fmt.Println("DATABASE: RECOVERING...")
 	that.logger.WithError(err).Info(ctx, "DATABASE: RECOVERING...")
 
+	filename := opener.FileName()
 	oldFileName := filename + ".old"
 	newFileName := filename + ".new"
 
@@ -152,7 +145,6 @@ func (that *Engine) recover(ctx context.Context, opener Opener, err error) (sql.
 
 	err = that.doRecover(
 		ctx,
-		filepath.Dir(filename),
 		filepath.Base(filename),
 		filepath.Base(newFileName),
 	)
@@ -185,25 +177,25 @@ func (that *Engine) recover(ctx context.Context, opener Opener, err error) (sql.
 
 func (that *Engine) doRecover(
 	ctx context.Context,
-	wd string,
 	src string,
 	dst string,
 ) error {
-	if !files.FileExists(filepath.Join(wd, files.Executable("sqlite3"))) {
-		return fmt.Errorf("sqlite3.exe not found in %s", wd)
+	if !files.FileExists(that.getSqlite3()) {
+		return fmt.Errorf("sqlite3.exe not found in %s", that.wd)
 	}
 
 	const temp = "temp.dat"
-	tempFileName := filepath.Join(wd, temp)
+	dataDir := filepath.Base(dst)
+	tempFileName := filepath.Join(dataDir, temp)
 	_ = os.Remove(tempFileName)
 	defer os.Remove(tempFileName)
 
-	err := that.exportData(ctx, wd, src, temp)
+	err := that.exportData(ctx, dataDir, src, temp)
 	if err != nil {
 		return fmt.Errorf("exportData: %w", err)
 	}
 
-	err = that.importData(ctx, wd, temp, dst)
+	err = that.importData(ctx, dataDir, temp, dst)
 	if err != nil {
 		return fmt.Errorf("importData: %w", err)
 	}
@@ -279,4 +271,8 @@ func (that *Engine) importData(ctx context.Context, wd string, src, dst string) 
 	}
 
 	return nil
+}
+
+func (that *Engine) getSqlite3() string {
+	return filepath.Join(that.wd, files.Executable("sqlite3"))
 }
