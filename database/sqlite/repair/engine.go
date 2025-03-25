@@ -39,18 +39,20 @@ type Engine struct {
 func (that *Engine) Execute(ctx context.Context) (sql.DB, error) {
 	db, err := that.opener.Open(ctx)
 	if err == nil {
-		db, err = that.repair(ctx, db)
-		if err != nil {
-			return nil, fmt.Errorf("repair: %w", err)
+		err = that.control(ctx, db)
+		if err == nil {
+			return nil, nil
 		}
-	} else {
-		fmt.Println("DATABASE: open error:", err)
-		that.logger.WithError(err).Error(ctx, "DATABASE: OPEN ERROR")
 
-		db, err = that.execRecover(ctx)
-		if err != nil {
-			return nil, fmt.Errorf("recover: %w", err)
+		e := db.Close()
+		if e != nil {
+			return nil, e
 		}
+	}
+
+	db, err = that.recover(ctx, err)
+	if err != nil {
+		return nil, fmt.Errorf("recover: %w", err)
 	}
 
 	err = that.migrate(ctx, db)
@@ -66,30 +68,13 @@ func (that *Engine) Execute(ctx context.Context) (sql.DB, error) {
 	return db, nil
 }
 
-func (that *Engine) repair(ctx context.Context, db sql.DB) (sql.DB, error) {
-	err := that.control(ctx, db)
-	if err == nil {
-		return nil, nil
-	}
-
-	fmt.Println("DATABASE: REPAIRING...")
-	that.logger.WithError(err).Error(ctx, "REPAIRING DATABASE...")
-
-	err = db.Close()
-	if err != nil {
-		return nil, err
-	}
-
-	return that.execRecover(ctx)
-}
-
 func (that *Engine) control(ctx context.Context, db sql.DB) error {
-	err := that.execCheck(ctx, db)
+	err := that.check(ctx, db)
 	if err != nil {
 		return err
 	}
 
-	err = that.execVacuum(ctx, db)
+	err = that.vacuum(ctx, db)
 	if err != nil {
 		return err
 	}
@@ -97,7 +82,7 @@ func (that *Engine) control(ctx context.Context, db sql.DB) error {
 	return nil
 }
 
-func (that *Engine) execCheck(ctx context.Context, db sql.DB) error {
+func (that *Engine) check(ctx context.Context, db sql.DB) error {
 	if !that.allowCheck {
 		return nil
 	}
@@ -114,7 +99,7 @@ func (that *Engine) execCheck(ctx context.Context, db sql.DB) error {
 	return nil
 }
 
-func (that *Engine) execVacuum(ctx context.Context, db sql.DB) error {
+func (that *Engine) vacuum(ctx context.Context, db sql.DB) error {
 	if !that.allowVacuum {
 		return nil
 	}
@@ -131,9 +116,9 @@ func (that *Engine) execVacuum(ctx context.Context, db sql.DB) error {
 	return nil
 }
 
-func (that *Engine) execRecover(ctx context.Context) (sql.DB, error) {
+func (that *Engine) recover(ctx context.Context, err error) (sql.DB, error) {
 	fmt.Println("DATABASE: RECOVERING...")
-	that.logger.Info(ctx, "DATABASE: RECOVERING...")
+	that.logger.WithError(err).Info(ctx, "DATABASE: RECOVERING...")
 
 	filename := that.opener.FileName()
 	oldFileName := filename + ".old"
@@ -146,7 +131,7 @@ func (that *Engine) execRecover(ctx context.Context) (sql.DB, error) {
 	defer os.Rename(oldFileName, filename)
 	defer os.Remove(oldFileName)
 
-	err := that.doRecover(
+	err = that.doRecover(
 		ctx,
 		filepath.Dir(filename),
 		filepath.Base(filename),
