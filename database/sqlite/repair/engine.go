@@ -155,15 +155,8 @@ func (that *Engine) recover(ctx context.Context, opener Opener, err error) (sql.
 	fmt.Println("DATABASE: RECOVERED")
 	that.logger.Info(ctx, "DATABASE: RECOVERED")
 
-	err = os.Rename(filename, oldFileName)
-	if err != nil {
-		return nil, err
-	}
-
-	err = os.Rename(newFileName, filename)
-	if err != nil {
-		return nil, err
-	}
+	_ = os.Rename(filename, oldFileName)
+	_ = os.Rename(newFileName, filename)
 
 	db, err := opener.Build(ctx)
 	if err != nil {
