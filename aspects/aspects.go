@@ -29,53 +29,69 @@ type Aspect interface {
 type CustomAspect struct {
 }
 
-func (asp *CustomAspect) Name() string {
+func (that *CustomAspect) Name() string {
 	return "aspect.custom"
 }
 
-func (asp *CustomAspect) Bootstrap(ctx context.Context) error {
+func (that *CustomAspect) Bootstrap(ctx context.Context) error {
 	return nil
 }
 
-func (asp *CustomAspect) Define(ctx context.Context) error {
+func (that *CustomAspect) Define(ctx context.Context) error {
 	return nil
 }
 
-func (asp *CustomAspect) Cleanup(ctx context.Context) error {
+func (that *CustomAspect) Cleanup(ctx context.Context) error {
 	return nil
 }
 
-func (asp *CustomAspect) Init(ctx context.Context) error {
+func (that *CustomAspect) Init(ctx context.Context) error {
 	return nil
 }
 
-func (asp *CustomAspect) Done(ctx context.Context) error {
+func (that *CustomAspect) Done(ctx context.Context) error {
 	return nil
 }
 
-func (asp *CustomAspect) Apply(ctx context.Context) error {
+func (that *CustomAspect) Apply(ctx context.Context) error {
 	return nil
 }
 
-func (asp *CustomAspect) Recovery(ctx context.Context) error {
+func (that *CustomAspect) Recovery(ctx context.Context) error {
 	return nil
 }
 
 // Aspects is a collection of aspects
 type Aspects struct {
-	items  []Aspect
+	items []Aspect
+}
+
+func NewAspects(ctx context.Context, aspects ...Aspect) *Aspects {
+	for _, aspect := range aspects {
+		err := di.SetVariable(ctx, aspect.Name(), aspect)
+		if err != nil {
+			panic(err)
+		}
+	}
+
+	return &Aspects{items: aspects}
+}
+
+func (that *Aspects) Items(yield func(aspect Aspect) bool) {
+	for _, s := range that.items {
+		if !yield(s) {
+			return
+		}
+	}
+}
+
+// Composer is manager for aspects
+type Composer struct {
+	*Aspects
 	logger log.Logger
 }
 
-func (that *Aspects) SetLogger(logger log.Logger) {
-	that.logger = logger
-}
-
-func (that *Aspects) Add(aspect Aspect) {
-	that.items = append(that.items, aspect)
-}
-
-func (that *Aspects) Bootstrap(ctx context.Context) error {
+func (that *Composer) Bootstrap(ctx context.Context) error {
 	for _, aspect := range that.items {
 		name := aspect.Name()
 		that.logger.Debugf(ctx, "ASPECT.BOOTSTRAP: %s", name)
@@ -88,7 +104,7 @@ func (that *Aspects) Bootstrap(ctx context.Context) error {
 	return nil
 }
 
-func (that *Aspects) Define(ctx context.Context) error {
+func (that *Composer) Define(ctx context.Context) error {
 	for _, aspect := range that.items {
 		name := aspect.Name()
 		that.logger.Debugf(ctx, "ASPECT.DEFINE: %s", name)
@@ -101,7 +117,7 @@ func (that *Aspects) Define(ctx context.Context) error {
 	return nil
 }
 
-func (that *Aspects) Recovery(ctx context.Context) error {
+func (that *Composer) Recovery(ctx context.Context) error {
 	for _, aspect := range that.items {
 		name := aspect.Name()
 		that.logger.Debugf(ctx, "ASPECT.RECOVERY: %s", name)
@@ -115,7 +131,7 @@ func (that *Aspects) Recovery(ctx context.Context) error {
 	return nil
 }
 
-func (that *Aspects) Apply(ctx context.Context) error {
+func (that *Composer) Apply(ctx context.Context) error {
 	for _, aspect := range that.items {
 		name := aspect.Name()
 		that.logger.Debugf(ctx, "ASPECT.APPLY: %s", name)
@@ -128,7 +144,7 @@ func (that *Aspects) Apply(ctx context.Context) error {
 	return nil
 }
 
-func (that *Aspects) Init(ctx context.Context) error {
+func (that *Composer) Init(ctx context.Context) error {
 	for _, aspect := range that.items {
 		name := aspect.Name()
 		that.logger.Debugf(ctx, "ASPECT.INIT: %s", name)
@@ -142,7 +158,7 @@ func (that *Aspects) Init(ctx context.Context) error {
 	return nil
 }
 
-func (that *Aspects) Done(ctx context.Context) error {
+func (that *Composer) Done(ctx context.Context) error {
 	for _, aspect := range that.items {
 		name := aspect.Name()
 		that.logger.Debugf(ctx, "ASPECT.DONE: %s", name)
@@ -156,17 +172,10 @@ func (that *Aspects) Done(ctx context.Context) error {
 	return nil
 }
 
-// NewAspects is a constructor for Aspects
-func NewAspects(ctx context.Context, aspects ...Aspect) (*Aspects, error) {
-	for _, aspect := range aspects {
-		err := di.SetVariable(ctx, aspect.Name(), aspect)
-		if err != nil {
-			return nil, err
-		}
+// NewComposer is a constructor for Composer
+func NewComposer(aspects *Aspects, logger log.Logger) *Composer {
+	return &Composer{
+		logger:  logger,
+		Aspects: aspects,
 	}
-
-	return &Aspects{
-		logger: log.NewDummyLogger(),
-		items:  aspects,
-	}, nil
 }
