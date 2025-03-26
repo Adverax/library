@@ -3,6 +3,7 @@ package aspects
 import (
 	"context"
 	"fmt"
+	"github.com/adverax/library/di"
 	"github.com/adverax/library/log"
 )
 
@@ -14,6 +15,11 @@ type Composer struct {
 }
 
 func (that *Composer) Execute(ctx context.Context) (err error) {
+	err = di.SetVariable[*Composer](ctx, "composer", that)
+	if err != nil {
+		return fmt.Errorf("Set composer: %w", err)
+	}
+
 	err = that.Bootstrap(ctx)
 	if err != nil {
 		return fmt.Errorf("Bootstrap: %w", err)
