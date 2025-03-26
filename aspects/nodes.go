@@ -19,77 +19,70 @@ func (that BootstrapExecutorFunc) Execute(ctx context.Context) error {
 // BootstrapHandler is a base type for bootstrap handler
 type BootstrapHandler func(ctx context.Context, next BootstrapExecutor) error
 
-type BootstrapNode struct {
-	key       string
-	handler   BootstrapHandler
-	next      BootstrapExecutor
-	bootstrap *Bootstrap
+type Node struct {
+	key     string
+	handler BootstrapHandler
+	next    BootstrapExecutor
+	nodes   *Nodes
 }
 
-func NewBootstrapNode(
+func NewNode(
 	key string,
 	handler BootstrapHandler,
-) *BootstrapNode {
-	return &BootstrapNode{
+) *Node {
+	return &Node{
 		key:     key,
 		handler: handler,
 	}
 }
 
 // Execute is a rule for execute bootstrap node
-func (that *BootstrapNode) Execute(
+func (that *Node) Execute(
 	ctx context.Context,
 ) error {
-	that.bootstrap.logger.Debugf(ctx, "BOOTSTRAP: %s", that.key)
+	that.nodes.logger.Debugf(ctx, "BOOTSTRAP: %s", that.key)
 	return that.handler(ctx, that.next)
 }
 
-// Bootstrap is a base struct for bootstrap
-type Bootstrap struct {
-	nodes  []*BootstrapNode
+// Nodes is a base struct for collection of nodes
+type Nodes struct {
+	nodes  []*Node
 	logger log.Logger
 }
 
-// NewBootstrap is a constructor for Bootstrap
-func NewBootstrap(logger log.Logger) *Bootstrap {
-	return &Bootstrap{
-		logger: logger,
-	}
-}
-
-func (that *Bootstrap) AddFirst(node *BootstrapNode) {
+func (that *Nodes) AddFirst(node *Node) {
 	that.insert(0, node)
 }
 
-func (that *Bootstrap) AddLast(node *BootstrapNode) {
+func (that *Nodes) AddLast(node *Node) {
 	that.insert(-1, node)
 }
 
-func (that *Bootstrap) AddAfter(anchor string, node *BootstrapNode) {
+func (that *Nodes) AddAfter(anchor string, node *Node) {
 	index := that.getAddIndex(anchor, true)
 	that.insert(index, node)
 }
 
-func (that *Bootstrap) AddBefore(anchor string, node *BootstrapNode) {
+func (that *Nodes) AddBefore(anchor string, node *Node) {
 	index := that.getAddIndex(anchor, false)
 	that.insert(index, node)
 }
 
-func (that *Bootstrap) insert(index int, node *BootstrapNode) {
-	node.bootstrap = that
+func (that *Nodes) insert(index int, node *Node) {
+	node.nodes = that
 	switch index {
 	case -1:
 		that.nodes = append(that.nodes, node)
 	case 0:
-		that.nodes = append([]*BootstrapNode{node}, that.nodes...)
+		that.nodes = append([]*Node{node}, that.nodes...)
 	default:
-		nodes := append([]*BootstrapNode{node}, that.nodes[index:]...)
+		nodes := append([]*Node{node}, that.nodes[index:]...)
 		nodes = append(that.nodes[:index], nodes...)
 		that.nodes = nodes
 	}
 }
 
-func (that *Bootstrap) getAddIndex(anchor string, after bool) int {
+func (that *Nodes) getAddIndex(anchor string, after bool) int {
 	i := that.indexOf(anchor)
 	if i < 0 {
 		return -1
@@ -102,7 +95,7 @@ func (that *Bootstrap) getAddIndex(anchor string, after bool) int {
 	return i
 }
 
-func (that *Bootstrap) indexOf(anchor string) int {
+func (that *Nodes) indexOf(anchor string) int {
 	for i, n := range that.nodes {
 		if n.key == anchor {
 			return i
@@ -112,8 +105,8 @@ func (that *Bootstrap) indexOf(anchor string) int {
 }
 
 // Compile is a rule for compile bootstrap chain
-func (that *Bootstrap) Compile() BootstrapExecutor {
-	dummy := new(dummyBootstrapNode)
+func (that *Nodes) compile() BootstrapExecutor {
+	dummy := new(dummyNode)
 	if len(that.nodes) == 0 {
 		return dummy
 	}
@@ -130,9 +123,9 @@ func (that *Bootstrap) Compile() BootstrapExecutor {
 	return that.nodes[0]
 }
 
-type dummyBootstrapNode struct {
+type dummyNode struct {
 }
 
-func (that *dummyBootstrapNode) Execute(ctx context.Context) error {
+func (that *dummyNode) Execute(ctx context.Context) error {
 	return nil
 }
