@@ -17,10 +17,6 @@ type Aspect interface {
 	Init(ctx context.Context) error
 	// Done is rule for finalize aspect
 	Done(ctx context.Context) error
-	// Apply is finally rule for apply aspect. Here we can make components and activate listeners
-	Apply(ctx context.Context) error
-	// Recovery is rule for recovery aspect after restart
-	Recovery(ctx context.Context) error
 }
 
 // CustomAspect is a base struct for custom aspect
@@ -39,23 +35,11 @@ func (that *CustomAspect) Define(ctx context.Context) error {
 	return nil
 }
 
-func (that *CustomAspect) Cleanup(ctx context.Context) error {
-	return nil
-}
-
 func (that *CustomAspect) Init(ctx context.Context) error {
 	return nil
 }
 
 func (that *CustomAspect) Done(ctx context.Context) error {
-	return nil
-}
-
-func (that *CustomAspect) Apply(ctx context.Context) error {
-	return nil
-}
-
-func (that *CustomAspect) Recovery(ctx context.Context) error {
 	return nil
 }
 

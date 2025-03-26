@@ -13,7 +13,30 @@ type Composer struct {
 	logger log.Logger
 }
 
-func (that *Composer) Execute(ctx context.Context) error {
+func (that *Composer) Execute(ctx context.Context) (err error) {
+	err = that.Bootstrap(ctx)
+	if err != nil {
+		return fmt.Errorf("Bootstrap: %w", err)
+	}
+
+	err = that.Define(ctx)
+	if err != nil {
+		return fmt.Errorf("Define: %w", err)
+	}
+
+	err = that.Init(ctx)
+	if err != nil {
+		return fmt.Errorf("Init: %w", err)
+	}
+	defer func() {
+		err = that.Done(ctx)
+		if err != nil {
+			that.logger.Error(ctx, "Error in done: %w", err)
+		}
+	}()
+
+	that.Nodes.AddLast(NewNode("Aspect.Final", that.bootstrapFinal))
+
 	return that.Nodes.compile().Execute(ctx)
 }
 
@@ -37,34 +60,6 @@ func (that *Composer) Define(ctx context.Context) error {
 		err := aspect.Define(ctx)
 		if err != nil {
 			return fmt.Errorf("Error in aspect definition %q: %w", name, err)
-		}
-	}
-
-	return nil
-}
-
-func (that *Composer) Recovery(ctx context.Context) error {
-	for _, aspect := range that.items {
-		name := aspect.Name()
-		that.logger.Debugf(ctx, "ASPECT.RECOVERY: %s", name)
-
-		err := aspect.Recovery(ctx)
-		if err != nil {
-			return fmt.Errorf("Error in recovery of aspect %q: %w", name, err)
-		}
-	}
-
-	return nil
-}
-
-func (that *Composer) Apply(ctx context.Context) error {
-	for _, aspect := range that.items {
-		name := aspect.Name()
-		that.logger.Debugf(ctx, "ASPECT.APPLY: %s", name)
-
-		err := aspect.Apply(ctx)
-		if err != nil {
-			return fmt.Errorf("Error in apply of aspect %q: %w", name, err)
 		}
 	}
 
@@ -97,6 +92,14 @@ func (that *Composer) Done(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+func (that *Composer) bootstrapFinal(
+	ctx context.Context,
+	next BootstrapExecutor,
+) error {
+	<-ctx.Done()
+	return ctx.Err()
 }
 
 // NewComposer is a constructor for Composer
