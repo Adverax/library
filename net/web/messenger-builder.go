@@ -1,4 +1,4 @@
-package net
+package web
 
 import (
 	"github.com/adverax/library/policy"
