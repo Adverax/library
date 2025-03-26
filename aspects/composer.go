@@ -7,6 +7,10 @@ import (
 	"github.com/adverax/library/log"
 )
 
+const (
+	ComponentComposer = "composer"
+)
+
 // Composer is manager for aspects
 type Composer struct {
 	*Aspects
@@ -15,27 +19,27 @@ type Composer struct {
 }
 
 func (that *Composer) Execute(ctx context.Context) (err error) {
-	err = di.SetVariable[*Composer](ctx, "composer", that)
+	err = di.SetVariable[*Composer](ctx, ComponentComposer, that)
 	if err != nil {
 		return fmt.Errorf("Set composer: %w", err)
 	}
 
-	err = that.Bootstrap(ctx)
+	err = that.bootstrap(ctx)
 	if err != nil {
 		return fmt.Errorf("Bootstrap: %w", err)
 	}
 
-	err = that.Define(ctx)
+	err = that.define(ctx)
 	if err != nil {
 		return fmt.Errorf("Define: %w", err)
 	}
 
-	err = that.Init(ctx)
+	err = that.init(ctx)
 	if err != nil {
 		return fmt.Errorf("Init: %w", err)
 	}
 	defer func() {
-		err = that.Done(ctx)
+		err = that.done(ctx)
 		if err != nil {
 			that.logger.Error(ctx, "Error in done: %w", err)
 		}
@@ -46,7 +50,7 @@ func (that *Composer) Execute(ctx context.Context) (err error) {
 	return that.Nodes.compile().Execute(ctx)
 }
 
-func (that *Composer) Bootstrap(ctx context.Context) error {
+func (that *Composer) bootstrap(ctx context.Context) error {
 	for _, aspect := range that.items {
 		name := aspect.Name()
 		that.logger.Debugf(ctx, "ASPECT.BOOTSTRAP: %s", name)
@@ -59,7 +63,7 @@ func (that *Composer) Bootstrap(ctx context.Context) error {
 	return nil
 }
 
-func (that *Composer) Define(ctx context.Context) error {
+func (that *Composer) define(ctx context.Context) error {
 	for _, aspect := range that.items {
 		name := aspect.Name()
 		that.logger.Debugf(ctx, "ASPECT.DEFINE: %s", name)
@@ -72,7 +76,7 @@ func (that *Composer) Define(ctx context.Context) error {
 	return nil
 }
 
-func (that *Composer) Init(ctx context.Context) error {
+func (that *Composer) init(ctx context.Context) error {
 	for _, aspect := range that.items {
 		name := aspect.Name()
 		that.logger.Debugf(ctx, "ASPECT.INIT: %s", name)
@@ -86,7 +90,7 @@ func (that *Composer) Init(ctx context.Context) error {
 	return nil
 }
 
-func (that *Composer) Done(ctx context.Context) error {
+func (that *Composer) done(ctx context.Context) error {
 	for _, aspect := range that.items {
 		name := aspect.Name()
 		that.logger.Debugf(ctx, "ASPECT.DONE: %s", name)
