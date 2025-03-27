@@ -3,7 +3,7 @@ package sql
 import (
 	"context"
 	"errors"
-	"fmt"
+	"github.com/adverax/library/core"
 )
 
 type SelectRequest interface {
@@ -17,7 +17,7 @@ func (that *dummyErrorBuilder) Build(ctx context.Context, err error, msg string)
 	if err == nil {
 		return nil
 	}
-	return fmt.Errorf("%s: %w", msg, err)
+	return core.WrapError(msg, err)
 }
 
 // FromContext - Extract scope from context
@@ -49,20 +49,20 @@ func Read(
 
 	rs, err := scope.Query(ctx, query, args...)
 	if err != nil {
-		return fmt.Errorf("ExecContext: %w", err)
+		return core.WrapError("ExecContext", err)
 	}
 	defer rs.Close()
 
 	for rs.Next() {
 		err := reader(rs)
 		if err != nil {
-			return fmt.Errorf("reader: %w", err)
+			return core.WrapError("reader", err)
 		}
 	}
 
 	if err := rs.Err(); err != nil {
 		if errors.Is(err, ErrNoRows) {
-			return fmt.Errorf("Err: %w", err)
+			return core.WrapError("Err", err)
 		}
 	}
 
@@ -80,7 +80,7 @@ func ReadRow(
 	scope := source.Scope(ctx)
 	r := scope.QueryRow(ctx, query, args...)
 	if err := reader(r); err != nil {
-		return fmt.Errorf("reader: %w", err)
+		return core.WrapError("reader", err)
 	}
 
 	return nil
@@ -109,7 +109,7 @@ func ReadSlice[T any](
 		var id T
 		err := scanner.Scan(&id)
 		if err != nil {
-			return fmt.Errorf("Scan: %w", err)
+			return core.WrapError("Scan", err)
 		}
 		res = append(res, id)
 		return nil
@@ -131,7 +131,7 @@ func ReadMap[T comparable, V any](
 		var val V
 		err := scanner.Scan(&id, &val)
 		if err != nil {
-			return fmt.Errorf("Scan: %w", err)
+			return core.WrapError("Scan", err)
 		}
 		res[id] = val
 		return nil

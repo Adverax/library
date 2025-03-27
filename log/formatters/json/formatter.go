@@ -3,7 +3,7 @@ package jsonFormatter
 import (
 	"bytes"
 	"encoding/json"
-	"fmt"
+	"github.com/adverax/library/core"
 	"github.com/adverax/library/log"
 )
 
@@ -52,7 +52,7 @@ func (that *Formatter) Format(entry *log.Entry) ([]byte, error) {
 		encoder.SetIndent("", "  ")
 	}
 	if err := encoder.Encode(data); err != nil {
-		return nil, fmt.Errorf("failed to marshal fields to JSON, %w", err)
+		return nil, core.WrapError("failed to marshal fields to JSON", err)
 	}
 
 	return b.Bytes(), nil

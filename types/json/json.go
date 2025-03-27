@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/adverax/library/core"
 	jsoniter "github.com/json-iterator/go"
 	"io"
 )
@@ -30,7 +31,7 @@ var ConfigSorted = jsoniter.Config{
 func Unmarshal(raw []byte, value interface{}) error {
 	err := Config.Unmarshal(raw, &value)
 	if err != nil && raw != nil {
-		return fmt.Errorf("Config.Unmarshal: %w", err)
+		return core.WrapError("Config.Unmarshal", err)
 	}
 	return nil
 }
@@ -82,7 +83,7 @@ func TypeOf(in io.Reader) (string, error) {
 func AsArray(data []byte) ([]byte, error) {
 	isArray, err := IsArray(data)
 	if err != nil {
-		return nil, fmt.Errorf("JsonIsArray: %w", err)
+		return nil, core.WrapError("JsonIsArray", err)
 	}
 	if isArray {
 		return data, nil
@@ -98,7 +99,7 @@ func IsArray(data []byte) (bool, error) {
 	}
 	tp, err := TypeOf(bytes.NewBuffer(data))
 	if err != nil {
-		return false, fmt.Errorf("JsonType: %w", err)
+		return false, core.WrapError("JsonType", err)
 	}
 	return tp == "array", nil
 }
@@ -110,7 +111,7 @@ func IsObject(data []byte) (bool, error) {
 	}
 	tp, err := TypeOf(bytes.NewBuffer(data))
 	if err != nil {
-		return false, fmt.Errorf("JsonType: %w", err)
+		return false, core.WrapError("JsonType", err)
 	}
 	return tp == "object", nil
 }
@@ -121,7 +122,7 @@ func Merge(docs ...[]byte) ([]byte, error) {
 	for i, doc := range docs {
 		m, err := NewMap(doc)
 		if err != nil {
-			return nil, fmt.Errorf("NewMapFromJson[%d]: %w", i, err)
+			return nil, core.WrapError(fmt.Sprintf("NewMapFromJson[%d]", i), err)
 		}
 		if i == 0 {
 			res = m
@@ -147,7 +148,7 @@ func CoalesceString(ctx context.Context, path string, defVal string, docs ...Map
 		}
 		val, err := doc.GetString(ctx, path, "")
 		if err != nil {
-			return val, fmt.Errorf("GetString: %w", err)
+			return val, core.WrapError("GetString", err)
 		}
 		if val != "" {
 			return val, nil
@@ -160,13 +161,13 @@ func CoalesceString(ctx context.Context, path string, defVal string, docs ...Map
 func RestoreString(ctx context.Context, path string, docs ...Map) error {
 	val, err := CoalesceString(ctx, path, "", docs...)
 	if err != nil {
-		return fmt.Errorf("JsonCoalesceString: %w", err)
+		return core.WrapError("JsonCoalesceString", err)
 	}
 
 	if val != "" {
 		err = docs[0].SetString(ctx, path, val)
 		if err != nil {
-			return fmt.Errorf("SetString: %w", err)
+			return core.WrapError("SetString", err)
 		}
 	}
 

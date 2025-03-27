@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/adverax/library/core"
 	"math"
 	"reflect"
 	"strconv"
@@ -195,21 +196,21 @@ func (f *Float) UnmarshalJSON(data []byte) error {
 		if errors.As(err, &typeError) {
 			// special case: accept string input
 			if typeError.Value != "string" {
-				return fmt.Errorf("null: JSON input is invalid type (need float or string): %w", err)
+				return core.WrapError("null: JSON input is invalid type (need float or string)", err)
 			}
 			var str string
 			if err := json.Unmarshal(data, &str); err != nil {
-				return fmt.Errorf("null: couldn't unmarshal number string: %w", err)
+				return core.WrapError("null: couldn't unmarshal number string", err)
 			}
 			n, err := strconv.ParseFloat(str, 64)
 			if err != nil {
-				return fmt.Errorf("null: couldn't convert string to float: %w", err)
+				return core.WrapError("null: couldn't convert string to float", err)
 			}
 			f.Float64 = n
 			f.Valid = true
 			return nil
 		}
-		return fmt.Errorf("null: couldn't unmarshal JSON: %w", err)
+		return core.WrapError("null: couldn't unmarshal JSON", err)
 	}
 
 	f.Valid = true
@@ -228,7 +229,7 @@ func (f *Float) UnmarshalText(text []byte) error {
 	var err error
 	f.Float64, err = strconv.ParseFloat(string(text), 64)
 	if err != nil {
-		return fmt.Errorf("null: couldn't unmarshal text: %w", err)
+		return core.WrapError("null: couldn't unmarshal text", err)
 	}
 	f.Valid = true
 	return err
@@ -339,21 +340,21 @@ func (i *Int) UnmarshalJSON(data []byte) error {
 		if errors.As(err, &typeError) {
 			// special case: accept string input
 			if typeError.Value != "string" {
-				return fmt.Errorf("null: JSON input is invalid type (need int or string): %w", err)
+				return core.WrapError("null: JSON input is invalid type (need int or string)", err)
 			}
 			var str string
 			if err := json.Unmarshal(data, &str); err != nil {
-				return fmt.Errorf("null: couldn't unmarshal number string: %w", err)
+				return core.WrapError("null: couldn't unmarshal number string", err)
 			}
 			n, err := strconv.ParseInt(str, 10, 64)
 			if err != nil {
-				return fmt.Errorf("null: couldn't convert string to int: %w", err)
+				return core.WrapError("null: couldn't convert string to int", err)
 			}
 			i.Int64 = n
 			i.Valid = true
 			return nil
 		}
-		return fmt.Errorf("null: couldn't unmarshal JSON: %w", err)
+		return core.WrapError("null: couldn't unmarshal JSON", err)
 	}
 
 	i.Valid = true
@@ -372,7 +373,7 @@ func (i *Int) UnmarshalText(text []byte) error {
 	var err error
 	i.Int64, err = strconv.ParseInt(string(text), 10, 64)
 	if err != nil {
-		return fmt.Errorf("null: couldn't unmarshal text: %w", err)
+		return core.WrapError("null: couldn't unmarshal text", err)
 	}
 	i.Valid = true
 	return nil
@@ -470,7 +471,7 @@ func (s *String) UnmarshalJSON(data []byte) error {
 	}
 
 	if err := json.Unmarshal(data, &s.String); err != nil {
-		return fmt.Errorf("null: couldn't unmarshal JSON: %w", err)
+		return core.WrapError("null: couldn't unmarshal JSON", err)
 	}
 
 	s.Valid = true
@@ -590,7 +591,7 @@ func (t *Time) UnmarshalJSON(data []byte) error {
 	}
 
 	if err := json.Unmarshal(data, &t.Time); err != nil {
-		return fmt.Errorf("null: couldn't unmarshal JSON: %w", err)
+		return core.WrapError("null: couldn't unmarshal JSON", err)
 	}
 
 	t.Valid = true
@@ -617,7 +618,7 @@ func (t *Time) UnmarshalText(text []byte) error {
 		return nil
 	}
 	if err := t.Time.UnmarshalText(text); err != nil {
-		return fmt.Errorf("null: couldn't unmarshal text: %w", err)
+		return core.WrapError("null: couldn't unmarshal text", err)
 	}
 	t.Valid = true
 	return nil

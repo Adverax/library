@@ -2,6 +2,7 @@ package configs
 
 import (
 	"fmt"
+	"github.com/adverax/library/core"
 	"sort"
 )
 
@@ -54,7 +55,7 @@ func (that *Migrator) Migrate(data map[string]interface{}) error {
 
 		err := m.migration(data)
 		if err != nil {
-			return fmt.Errorf("error in migration %s: %w", m.id, err)
+			return core.WrapError(fmt.Sprintf("error in migration %s", m.id), err)
 		}
 
 		data[MigrationKey] = m.id
@@ -82,18 +83,18 @@ func NewSourceWithMigration(source Source, migrator SourceMigrator) *SourceWithM
 func (that *SourceWithMigration) Fetch() (map[string]interface{}, error) {
 	data, err := that.source.Fetch()
 	if err != nil {
-		return nil, fmt.Errorf("error in source: %w", err)
+		return nil, core.WrapError("error in source", err)
 	}
 
 	err = that.migrator.Migrate(data)
 	if err != nil {
-		return nil, fmt.Errorf("error in migrator: %w", err)
+		return nil, core.WrapError("error in migrator", err)
 	}
 
 	if writer, ok := that.source.(Writer); ok {
 		err := writer.Save(data)
 		if err != nil {
-			return nil, fmt.Errorf("error in writer: %w", err)
+			return nil, core.WrapError("error in writer", err)
 		}
 	}
 

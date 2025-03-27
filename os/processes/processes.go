@@ -2,6 +2,7 @@ package processes
 
 import (
 	"fmt"
+	"github.com/adverax/library/core"
 	"io/ioutil"
 	"os"
 	"os/exec"
@@ -14,14 +15,14 @@ func IsProcessExists0(process string) (bool, error) {
 
 	dir, err := os.Getwd()
 	if err != nil {
-		return false, fmt.Errorf("Getwd: %w", err)
+		return false, core.WrapError("Getwd", err)
 	}
 
 	filename := filepath.Join(dir, name)
 
 	err = ioutil.WriteFile(filename, []byte(body), 0777)
 	if err != nil {
-		return false, fmt.Errorf("WriteFile: %w", err)
+		return false, core.WrapError("WriteFile", err)
 	}
 	defer os.RemoveAll(filename)
 
@@ -42,14 +43,14 @@ func Start(
 	dir := filepath.Dir(app)
 	err := os.Chdir(dir)
 	if err != nil {
-		return fmt.Errorf("Chdir: %w", err)
+		return core.WrapError("Chdir", err)
 	}
 
 	name, body := makeStartScript(app, strings.Join(args, " "))
 	filename := filepath.Join(dir, name)
 	err = ioutil.WriteFile(filename, []byte(body), 0777)
 	if err != nil {
-		return fmt.Errorf("WriteFile: %w", err)
+		return core.WrapError("WriteFile", err)
 	}
 
 	command := exec.Command(makeCmd(filename))
@@ -57,7 +58,7 @@ func Start(
 	HideConsole(command)
 	err = command.Start()
 	if err != nil {
-		return fmt.Errorf("Can not start %s: %w", app, err)
+		return core.WrapError(fmt.Sprintf("Can not start %s", app), err)
 	}
 
 	return nil
@@ -71,14 +72,14 @@ func Reboot(
 	dir := filepath.Dir(app)
 	err := os.Chdir(dir)
 	if err != nil {
-		return fmt.Errorf("Chdir: %w", err)
+		return core.WrapError("Chdir", err)
 	}
 
 	name, body := makeRebootScript(app, args, script)
 	filename := filepath.Join(dir, name)
 	err = os.WriteFile(filename, []byte(body), 0777)
 	if err != nil {
-		return fmt.Errorf("WriteFile: %w", err)
+		return core.WrapError("WriteFile", err)
 	}
 
 	command := exec.Command(makeCmd(filename))
@@ -86,7 +87,7 @@ func Reboot(
 	HideConsole(command)
 	err = command.Start()
 	if err != nil {
-		return fmt.Errorf("Can not start %s: %w", app, err)
+		return core.WrapError(fmt.Sprintf("Can not start %s", app), err)
 	}
 
 	return nil

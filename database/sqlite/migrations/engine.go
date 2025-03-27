@@ -3,6 +3,7 @@ package migrations
 import (
 	"context"
 	"fmt"
+	"github.com/adverax/library/core"
 	"github.com/adverax/library/database/sqlite/sql"
 	"github.com/adverax/library/exprs"
 	"sort"
@@ -95,7 +96,7 @@ func (that *Engine) Define(ctx context.Context, definers ...MigrationDefiner) er
 func (that *Engine) Apply(ctx context.Context, db sql.DB) error {
 	migrated, err := that.getMigrationPoint(ctx, db)
 	if err != nil {
-		return fmt.Errorf("getMigrationPoint: %w", err)
+		return core.WrapError("getMigrationPoint", err)
 	}
 
 	return that.execute(ctx, db, migrated)
@@ -115,12 +116,12 @@ func (that *Engine) execute(ctx context.Context, db sql.DB, last string) error {
 
 		err := m.action(ctx, db)
 		if err != nil {
-			return fmt.Errorf("migration action: %s, %w", m.sequence, err)
+			return core.WrapError(fmt.Sprintf("migration action: %s", m.sequence), err)
 		}
 
 		err = that.setMigration(ctx, db, m.sequence)
 		if err != nil {
-			return fmt.Errorf("setMigration: %s: %w", m.sequence, err)
+			return core.WrapError(fmt.Sprintf("setMigration: %s", m.sequence), err)
 		}
 	}
 
@@ -132,7 +133,7 @@ func (that *Engine) getMigrationPoint(ctx context.Context, db sql.DB) (string, e
 	if err != nil {
 		_, err := that.parameters.Initialize(ctx, db)
 		if err != nil {
-			return "", fmt.Errorf("bootstrap.Initialize: %w", err)
+			return "", core.WrapError("bootstrap.Initialize", err)
 		}
 
 		return "", nil

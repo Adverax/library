@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/adverax/library/core"
 )
 
 type Loader struct {
@@ -30,7 +31,7 @@ func (that *Loader) Load(config interface{}) error {
 
 	err = that.converter.Convert(config, data)
 	if err != nil {
-		return fmt.Errorf("error convert config: %w", err)
+		return core.WrapError("error convert config", err)
 	}
 
 	return nil
@@ -41,7 +42,7 @@ func (that *Loader) load(sources ...Source) ([]map[string]interface{}, error) {
 	for _, source := range sources {
 		d, err := source.Fetch()
 		if err != nil {
-			return nil, fmt.Errorf("error in source: %w", err)
+			return nil, core.WrapError("error in source", err)
 		}
 
 		ds = append(ds, d)

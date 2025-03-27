@@ -1,7 +1,7 @@
 package threads
 
 import (
-	"fmt"
+	"github.com/adverax/library/core"
 	"github.com/adverax/library/policy"
 )
 
@@ -42,7 +42,7 @@ func (that *PeriodicThreadBuilder) WithErrorHandler(errors ErrorHandler) *Period
 
 func (that *PeriodicThreadBuilder) Build() (*Thread, error) {
 	if err := that.checkRequiredParams(); err != nil {
-		return nil, fmt.Errorf("Build: %w", err)
+		return nil, core.WrapError("Build", err)
 	}
 
 	return that.thread, nil

@@ -3,6 +3,7 @@ package sql
 import (
 	"database/sql"
 	"fmt"
+	"github.com/adverax/library/core"
 )
 
 type Builder struct {
@@ -55,7 +56,7 @@ func (that *Builder) Build() (DB, error) {
 
 	d, err := sql.Open(that.driver, that.db.source)
 	if err != nil {
-		return nil, fmt.Errorf("sql.Open: %w", err)
+		return nil, core.WrapError("sql.Open", err)
 	}
 
 	that.db.DB = d

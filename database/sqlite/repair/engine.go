@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"github.com/adverax/library/core"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -53,13 +54,13 @@ func (that *Engine) Execute(ctx context.Context, opener Opener) (sql.DB, error) 
 
 	db, err = that.recover(ctx, opener, err)
 	if err != nil {
-		return nil, fmt.Errorf("recover: %w", err)
+		return nil, core.WrapError("recover", err)
 	}
 
 	err = that.execute(ctx, db, opener)
 	if err != nil {
 		_ = db.Close()
-		return nil, fmt.Errorf("execute: %w", err)
+		return nil, core.WrapError("execute", err)
 	}
 
 	return db, nil
@@ -68,12 +69,12 @@ func (that *Engine) Execute(ctx context.Context, opener Opener) (sql.DB, error) 
 func (that *Engine) execute(ctx context.Context, db sql.DB, opener Opener) error {
 	err := that.migrate(ctx, db)
 	if err != nil {
-		return fmt.Errorf("migrate: %w", err)
+		return core.WrapError("migrate", err)
 	}
 
 	err = opener.Commit(ctx, db)
 	if err != nil {
-		return fmt.Errorf("commit: %w", err)
+		return core.WrapError("commit", err)
 	}
 
 	return nil
@@ -149,7 +150,7 @@ func (that *Engine) recover(ctx context.Context, opener Opener, err error) (sql.
 		filepath.Base(newFileName),
 	)
 	if err != nil {
-		return nil, fmt.Errorf("doRecover: %w", err)
+		return nil, core.WrapError("doRecover", err)
 	}
 
 	fmt.Println("DATABASE: RECOVERED")
@@ -188,12 +189,12 @@ func (that *Engine) doRecover(
 
 	err := that.exportData(ctx, wd, doctor, src, temp)
 	if err != nil {
-		return fmt.Errorf("exportData: %w", err)
+		return core.WrapError("exportData", err)
 	}
 
 	err = that.importData(ctx, wd, doctor, temp, dst)
 	if err != nil {
-		return fmt.Errorf("importData: %w", err)
+		return core.WrapError("importData", err)
 	}
 
 	return nil
@@ -205,7 +206,7 @@ func (that *Engine) migrate(ctx context.Context, db sql.DB) error {
 
 	err := that.migrator.Apply(ctx, db)
 	if err != nil {
-		return fmt.Errorf("applyMigrations: %w", err)
+		return core.WrapError("applyMigrations", err)
 	}
 
 	fmt.Println("DATABASE MIGRATIONS APPLIED")
@@ -227,7 +228,7 @@ func (that *Engine) exportData(ctx context.Context, wd string, doctor string, sr
 	processes.HideConsole(cmd)
 	err = cmd.Run()
 	if err != nil {
-		return fmt.Errorf("exec.Command: %w", err)
+		return core.WrapError("exec.Command", err)
 	}
 
 	return nil
@@ -250,7 +251,7 @@ func (that *Engine) importData(ctx context.Context, wd string, doctor, src, dst 
 	if err != nil {
 		text := err.Error()
 		if text != "exit status 1" {
-			return fmt.Errorf("exec.Command: %w", err)
+			return core.WrapError("exec.Command", err)
 		}
 	}
 

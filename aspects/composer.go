@@ -3,6 +3,7 @@ package aspects
 import (
 	"context"
 	"fmt"
+	"github.com/adverax/library/core"
 	"github.com/adverax/library/di"
 	"github.com/adverax/library/log"
 )
@@ -21,27 +22,27 @@ type Composer struct {
 func (that *Composer) Execute(ctx context.Context) (err error) {
 	err = di.SetVariable[*Composer](ctx, ComponentComposer, that)
 	if err != nil {
-		return fmt.Errorf("Set composer: %w", err)
+		return core.WrapError("Set composer", err)
 	}
 
 	err = that.bootstrap(ctx)
 	if err != nil {
-		return fmt.Errorf("Bootstrap: %w", err)
+		return core.WrapError("Bootstrap", err)
 	}
 
 	err = that.define(ctx)
 	if err != nil {
-		return fmt.Errorf("Define: %w", err)
+		return core.WrapError("Define", err)
 	}
 
 	err = that.init(ctx)
 	if err != nil {
-		return fmt.Errorf("Init: %w", err)
+		return core.WrapError("Init", err)
 	}
 	defer func() {
 		err = that.done(ctx)
 		if err != nil {
-			that.logger.Error(ctx, "Error in done: %w", err)
+			that.logger.Error(ctx, "Error in done", err)
 		}
 	}()
 
@@ -56,7 +57,7 @@ func (that *Composer) bootstrap(ctx context.Context) error {
 		that.logger.Debugf(ctx, "ASPECT.BOOTSTRAP: %s", name)
 		err := aspect.Bootstrap(ctx)
 		if err != nil {
-			return fmt.Errorf("Error in bootstrap of aspect %q: %w", name, err)
+			return core.WrapError(fmt.Sprintf("Error in bootstrap of aspect %q", name), err)
 		}
 	}
 
@@ -69,7 +70,7 @@ func (that *Composer) define(ctx context.Context) error {
 		that.logger.Debugf(ctx, "ASPECT.DEFINE: %s", name)
 		err := aspect.Define(ctx)
 		if err != nil {
-			return fmt.Errorf("Error in aspect definition %q: %w", name, err)
+			return core.WrapError(fmt.Sprintf("Error in aspect definition %q", name), err)
 		}
 	}
 
@@ -83,7 +84,7 @@ func (that *Composer) init(ctx context.Context) error {
 
 		err := aspect.Init(ctx)
 		if err != nil {
-			return fmt.Errorf("Error in migrations of aspect %q: %w", name, err)
+			return core.WrapError(fmt.Errorf("Error in migrations of aspect %q", name), err)
 		}
 	}
 
@@ -97,7 +98,7 @@ func (that *Composer) done(ctx context.Context) error {
 
 		err := aspect.Done(ctx)
 		if err != nil {
-			that.logger.Error(ctx, "Error in done of aspect %q: %w", name, err)
+			that.logger.Error(ctx, "Error in done of aspect %q: %s", name, err.Error())
 		}
 	}
 

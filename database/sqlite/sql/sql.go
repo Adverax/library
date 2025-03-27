@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"errors"
-	"fmt"
 	"github.com/adverax/library/core"
 	"github.com/adverax/library/sync"
 	"strings"
@@ -321,14 +320,14 @@ func (that *database) transaction(
 	scope := that.Scope(ctx)
 	tx, err := scope.BeginTx(ctx, options)
 	if err != nil {
-		return fmt.Errorf("BeginTx: %w", err)
+		return core.WrapError("BeginTx", err)
 	}
 	ctx2 := ToContext(ctx, tx)
 	defer tx.Rollback(ctx2)
 
 	err = action(ctx2, tx)
 	if err != nil {
-		return fmt.Errorf("action: %w", err)
+		return core.WrapError("action", err)
 	}
 
 	return tx.Commit(ctx2)
@@ -824,7 +823,7 @@ func (that *tx) DoExec(ctx context.Context, query string, args ...interface{}) (
 	return that.db.handler.Exec(ctx, func(ctx context.Context, query string, args ...interface{}) (Result, error) {
 		res, err := that.tx.ExecContext(ctx, query, args...)
 		if err != nil {
-			return nil, that.db.errors.Build(ctx, err, "Tx.ExecContext: %w")
+			return nil, that.db.errors.Build(ctx, err, "Tx.ExecContext")
 		}
 		return &result{res: res, db: that.db, ctx: ctx}, nil
 	}, query, args...)
@@ -931,7 +930,7 @@ func (that *tx2) DoExec(ctx context.Context, query string, args ...interface{}) 
 	return that.db.handler.Exec(ctx, func(ctx context.Context, query string, args ...interface{}) (Result, error) {
 		res, err := that.tx.ExecContext(ctx, query, args...)
 		if err != nil {
-			return nil, that.db.errors.Build(ctx, err, "Tx2.ExecContext: %w")
+			return nil, that.db.errors.Build(ctx, err, "Tx2.ExecContext")
 		}
 		return &result{res: res, db: that.db, ctx: ctx}, nil
 	}, query, args...)

@@ -4,7 +4,7 @@
 package files
 
 import (
-	"fmt"
+	"github.com/adverax/library/core"
 	"io"
 	"os"
 )
@@ -15,13 +15,13 @@ func CopyFile(src, dst string) error {
 
 	srcFile, err := os.Open(src)
 	if err != nil {
-		return fmt.Errorf("Open: %w", err)
+		return core.WrapError("Open", err)
 	}
 	defer srcFile.Close()
 
 	destFile, err := os.Create(dst) // creates if file doesn't exist
 	if err != nil {
-		return fmt.Errorf("Create: %w", err)
+		return core.WrapError("Create", err)
 	}
 	defer destFile.Close()
 
@@ -37,7 +37,7 @@ func CopyFile(src, dst string) error {
 
 	info, err := srcFile.Stat()
 	if err != nil {
-		return fmt.Errorf("Stat1: %w", err)
+		return core.WrapError("Stat1", err)
 	}
 
 	_ = destFile.Chmod(info.Mode())

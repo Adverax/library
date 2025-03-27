@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"github.com/adverax/library/core"
 	"io"
 	"net/http"
 	"net/url"
@@ -75,12 +76,12 @@ func (that *Request) ResponseBody() []byte {
 func (that *Request) Decode(data interface{}) error {
 	err := that.codec.Decode(that.respBody, data)
 	if err != nil {
-		return fmt.Errorf("decode response: %w", err)
+		return core.WrapError("decode response", err)
 	}
 
 	err = that.validate(data)
 	if err != nil {
-		return fmt.Errorf("validate response: %w", err)
+		return core.WrapError("validate response", err)
 	}
 
 	return nil
@@ -185,7 +186,7 @@ func (that *Request) Send() (Response, error) {
 
 func (that *Request) SendContext(ctx context.Context) error {
 	if err := that.checkRequiredFields(); err != nil {
-		return fmt.Errorf("checkRequiredFields: %w", err)
+		return core.WrapError("checkRequiredFields", err)
 	}
 
 	request, err := that.newRequest(ctx)
@@ -202,7 +203,7 @@ func (that *Request) sendContext(
 ) error {
 	resp, err := that.messenger.Request(ctx, request)
 	if err != nil {
-		return fmt.Errorf("send request: %w", err)
+		return core.WrapError("send request", err)
 	}
 
 	var body []byte
@@ -210,7 +211,7 @@ func (that *Request) sendContext(
 		var err error
 		body, err = io.ReadAll(resp.Body)
 		if err != nil {
-			return fmt.Errorf("read response: %w", err)
+			return core.WrapError("read response", err)
 		}
 		resp.Body.Close()
 		resp.Body = io.NopCloser(bytes.NewBuffer(body))

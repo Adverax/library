@@ -3,6 +3,7 @@ package di
 import (
 	"context"
 	"fmt"
+	"github.com/adverax/library/core"
 	"sync"
 )
 
@@ -46,7 +47,7 @@ func (that *component) runInit(ctx context.Context, app *App) error {
 	}
 	err := that.init(ctx)
 	if err != nil {
-		return fmt.Errorf("initialization error %w", err)
+		return core.WrapError("initialization error", err)
 	}
 	app.logger.Debugf(ctx, "Component %s initialized", that.name)
 	return nil

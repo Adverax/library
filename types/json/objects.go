@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/adverax/library/core"
 	"github.com/adverax/library/types"
 	"reflect"
 	"strings"
@@ -66,7 +67,7 @@ func GetProperty(
 			var err error
 			object, err = getProperty(ctx, object, k)
 			if err != nil {
-				return nil, fmt.Errorf("GetProperty %q: %w", key, err)
+				return nil, core.WrapError(fmt.Sprintf("GetProperty %q", key), err)
 			}
 		}
 
@@ -76,7 +77,7 @@ func GetProperty(
 	var err error
 	object, err = getProperty(ctx, object, key)
 	if err != nil {
-		return nil, fmt.Errorf("GetProperty %q: %w", key, err)
+		return nil, core.WrapError(fmt.Sprintf("GetProperty %q", key), err)
 	}
 	return object, nil
 }
@@ -93,7 +94,7 @@ func getProperty(
 		}
 
 		if !errors.Is(err, types.GetErrNoMatch()) {
-			return nil, fmt.Errorf("GetParam: %w", err)
+			return nil, core.WrapError("GetParam", err)
 		}
 	}
 
@@ -114,7 +115,7 @@ func getProperty(
 			if getter, ok := val.(AtomGetter); ok {
 				val, err := getter.Get(ctx)
 				if err != nil {
-					return nil, fmt.Errorf("Get atom %q: %w", key, err)
+					return nil, core.WrapError(fmt.Sprintf("Get atom %q", key), err)
 				}
 				return val, nil
 			}
@@ -146,7 +147,7 @@ func SetProperty(
 			var err error
 			object, err = getProperty(ctx, object, k)
 			if err != nil {
-				return fmt.Errorf("GetProperty %q: %w", key, err)
+				return core.WrapError(fmt.Sprintf("GetProperty %q", key), err)
 			}
 		}
 
@@ -169,7 +170,7 @@ func setProperty(
 		}
 
 		if !errors.Is(err, types.GetErrNoMatch()) {
-			return fmt.Errorf("GetParam: %w", err)
+			return core.WrapError("GetParam", err)
 		}
 	}
 
@@ -232,7 +233,7 @@ func ImportProperties(
 			if val != nil && err == nil {
 				err := SetPropertyEx(ctx, object, jname, val)
 				if err != nil && !errors.Is(err, types.GetErrNoMatch()) {
-					return fmt.Errorf("JsonSetProperty %q: %w", jname, err)
+					return core.WrapError(fmt.Sprintf("JsonSetProperty %q", jname), err)
 				}
 			}
 		}

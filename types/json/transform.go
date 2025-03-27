@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"github.com/adverax/library/core"
 	"github.com/adverax/library/types"
 	"time"
@@ -19,19 +18,19 @@ func Update(
 ) ([]byte, error) {
 	m, err := NewMap(doc)
 	if err != nil {
-		return nil, fmt.Errorf("NewMapFromJson: %w", err)
+		return nil, core.WrapError("NewMapFromJson", err)
 	}
 
 	for _, action := range actions {
 		err = action(m)
 		if err != nil {
-			return nil, fmt.Errorf("action: %w", err)
+			return nil, core.WrapError("action", err)
 		}
 	}
 
 	data, err := json.Marshal(m)
 	if err != nil {
-		return nil, fmt.Errorf("Marshal: %w", err)
+		return nil, core.WrapError("Marshal", err)
 	}
 	return data, nil
 }
@@ -43,7 +42,7 @@ func Extract(
 ) (RawMessage, error) {
 	m, err := NewMap(doc)
 	if err != nil {
-		return nil, fmt.Errorf("NewMap: %w", err)
+		return nil, core.WrapError("NewMap", err)
 	}
 
 	return m.GetJson(context.Background(), path, Empty)
@@ -57,13 +56,13 @@ func UpdateAll(
 	var rows []RawMessage
 	err := Unmarshal(doc, &rows)
 	if err != nil {
-		return nil, fmt.Errorf("Unmarshal: %w", err)
+		return nil, core.WrapError("Unmarshal", err)
 	}
 
 	for i, row := range rows {
 		rows[i], err = Update(row, actions...)
 		if err != nil {
-			return nil, fmt.Errorf("Update: %w", err)
+			return nil, core.WrapError("Update", err)
 		}
 	}
 
@@ -78,13 +77,13 @@ func Get(
 ) (err error) {
 	m, err := NewMap(doc)
 	if err != nil {
-		return fmt.Errorf("NewMap: %w", err)
+		return core.WrapError("NewMap", err)
 	}
 
 	for _, getter := range getters {
 		err := getter(m)
 		if err != nil {
-			return fmt.Errorf("getter: %w", err)
+			return core.WrapError("getter", err)
 		}
 	}
 
@@ -121,7 +120,7 @@ func WithDefaultValue(key string, val interface{}) func(Map) error {
 				doc[key] = val
 				return nil
 			}
-			return fmt.Errorf("GetProperty: %w", err)
+			return core.WrapError("GetProperty", err)
 		}
 
 		if core.IsZeroValue(value) {

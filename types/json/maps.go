@@ -5,6 +5,7 @@ import (
 	"crypto/md5"
 	"errors"
 	"fmt"
+	"github.com/adverax/library/core"
 	"github.com/adverax/library/types"
 	"github.com/adverax/library/types/convert"
 	"os"
@@ -24,7 +25,7 @@ func (that Map) Contains(name string) bool {
 func (that Map) Hash() (string, error) {
 	data, err := MarshalIndent(that)
 	if err != nil {
-		return "", fmt.Errorf("MarshalSortedIndent: %w", err)
+		return "", core.WrapError("MarshalSortedIndent", err)
 	}
 
 	return digestString(string(data)), nil
@@ -33,12 +34,12 @@ func (that Map) Hash() (string, error) {
 func (that Map) SaveToFile(filename string) error {
 	data, err := MarshalIndent(that)
 	if err != nil {
-		return fmt.Errorf("MarshalIndent: %w", err)
+		return core.WrapError("MarshalIndent", err)
 	}
 
 	err = os.WriteFile(filename, data, 0644)
 	if err != nil {
-		return fmt.Errorf("WriteFile: %w", err)
+		return core.WrapError("WriteFile", err)
 	}
 
 	return nil
@@ -59,7 +60,7 @@ func (that Map) Unmarshal(data []byte) error {
 func (that Map) Json() ([]byte, error) {
 	res, err := Marshal(that)
 	if err != nil {
-		return nil, fmt.Errorf("Marshal: %w", err)
+		return nil, core.WrapError("Marshal", err)
 	}
 	return res, nil
 }
@@ -79,7 +80,7 @@ func (that Map) GetProperty(
 			if v, ok := that[name]; ok {
 				return v, nil
 			}
-			return nil, fmt.Errorf("key %q not found %w", name, types.GetErrNoMatch())
+			return nil, core.WrapError(fmt.Sprintf("key %q not found", name), types.GetErrNoMatch())
 		}
 
 		var val interface{} = that
@@ -88,10 +89,10 @@ func (that Map) GetProperty(
 				if v, ok := vv[key]; ok {
 					val = v
 				} else {
-					return nil, fmt.Errorf("key %q not found %w", name, types.GetErrNoMatch())
+					return nil, core.WrapError(fmt.Sprintf("key %q not found", name), types.GetErrNoMatch())
 				}
 			} else {
-				return nil, fmt.Errorf("key %q not found %w", name, types.GetErrNoMatch())
+				return nil, core.WrapError(fmt.Sprintf("key %q not found", name), types.GetErrNoMatch())
 			}
 		}
 
@@ -102,7 +103,7 @@ func (that Map) GetProperty(
 		return v, nil
 	}
 
-	return nil, fmt.Errorf("key %q not found %w", name, types.GetErrNoMatch())
+	return nil, core.WrapError(fmt.Sprintf("key %q not found", name), types.GetErrNoMatch())
 }
 
 func (that Map) SetProperty(
@@ -128,7 +129,7 @@ func (that Map) SetProperty(
 					val = vv[key]
 				}
 			} else {
-				return fmt.Errorf("key %q not found %w", name, types.GetErrNoMatch())
+				return core.WrapError(fmt.Sprintf("key %q not found", name), types.GetErrNoMatch())
 			}
 		}
 
@@ -137,7 +138,7 @@ func (that Map) SetProperty(
 			return nil
 		}
 
-		return fmt.Errorf("key %q not found %w", name, types.GetErrNoMatch())
+		return core.WrapError(fmt.Sprintf("key %q not found", name), types.GetErrNoMatch())
 	}
 
 	that[name] = value
@@ -436,7 +437,7 @@ func NewMap(doc []byte) (Map, error) {
 	var res map[string]interface{}
 	err := Unmarshal(doc, &res)
 	if err != nil {
-		return nil, fmt.Errorf("create map: %w", err)
+		return nil, core.WrapError("create map", err)
 	}
 	return NewMapFromStruct(res), nil
 }
@@ -446,13 +447,13 @@ func NewMaps(raw []byte) ([]Map, error) {
 	var res []RawMessage
 	err := Unmarshal(raw, &res)
 	if err != nil {
-		return nil, fmt.Errorf("create slice: %w", err)
+		return nil, core.WrapError("create slice", err)
 	}
 	result := make([]Map, len(res))
 	for i, raw := range res {
 		m, err := NewMap(raw)
 		if err != nil {
-			return nil, fmt.Errorf("NewMapFromJson: %w", err)
+			return nil, core.WrapError("NewMapFromJson", err)
 		}
 		result[i] = m
 	}
@@ -463,12 +464,12 @@ func NewMaps(raw []byte) ([]Map, error) {
 func NewMapFromFile(filename string) (Map, error) {
 	data, err := os.ReadFile(filename)
 	if err != nil {
-		return nil, fmt.Errorf("ReadFile: %w", err)
+		return nil, core.WrapError("ReadFile", err)
 	}
 
 	m, err := NewMap(data)
 	if err != nil {
-		return nil, fmt.Errorf("NewMapFromJson: %w", err)
+		return nil, core.WrapError("NewMapFromJson", err)
 	}
 
 	return m, nil
@@ -483,7 +484,7 @@ func NewMapFromFiles(files ...string) (m Map, err error) {
 			if errors.Is(err, os.ErrNotExist) {
 				continue
 			}
-			return nil, fmt.Errorf("NewMapFromFile: %w", err)
+			return nil, core.WrapError("NewMapFromFile", err)
 		}
 		m.ExpandBy(mm)
 	}
@@ -593,7 +594,7 @@ func Coalesce(getter func(Map) (bool, error), docs ...Map) (bool, error) {
 
 		found, err := getter(doc)
 		if err != nil {
-			return false, fmt.Errorf("getter: %w", err)
+			return false, core.WrapError("getter", err)
 		}
 
 		if found {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/md5"
 	"fmt"
+	"github.com/adverax/library/core"
 	"io"
 	"io/ioutil"
 	"os"
@@ -38,7 +39,7 @@ func ReadFileOrDefaults(filename string, defaults []byte) ([]byte, error) {
 func FileHash(filename string) (string, error) {
 	f, err := os.Open(filename)
 	if err != nil {
-		return "", fmt.Errorf("Open: %w", err)
+		return "", core.WrapError("Open", err)
 	}
 	defer f.Close()
 
@@ -71,7 +72,7 @@ func DirHash(
 
 			relPath, err := filepath.Rel(source, path)
 			if err != nil {
-				return fmt.Errorf("filepath.Rel: %w", err)
+				return core.WrapError("filepath.Rel", err)
 			}
 			if relPath == "." {
 				return nil
@@ -118,7 +119,7 @@ func CopyDir(
 		func(path string, info os.FileInfo, err error) error {
 			relPath, err := filepath.Rel(source, path)
 			if err != nil {
-				return fmt.Errorf("filepath.Rel: %w", err)
+				return core.WrapError("filepath.Rel", err)
 			}
 			if relPath == "." {
 				return nil
@@ -135,11 +136,11 @@ func CopyDir(
 				// _ = os.RemoveAll(dst)
 				info, err := os.Stat(src)
 				if err != nil {
-					return fmt.Errorf("Stat: %w", err)
+					return core.WrapError("Stat", err)
 				}
 				err = os.MkdirAll(dst, info.Mode())
 				if err != nil {
-					return fmt.Errorf("Mkdir: %w", err)
+					return core.WrapError("Mkdir", err)
 				}
 				return nil
 				//log.Debugln("COPY DIR", src, dst)
@@ -147,7 +148,7 @@ func CopyDir(
 			} else {
 				err := CopyFile(src, dst)
 				if err != nil {
-					return fmt.Errorf("CopyFile: %w", err)
+					return core.WrapError("CopyFile", err)
 				}
 				return nil
 			}
@@ -166,7 +167,7 @@ func TraverseDir(
 		func(path string, info os.FileInfo, err error) error {
 			relPath, err := filepath.Rel(source, path)
 			if err != nil {
-				return fmt.Errorf("filepath.Rel: %w", err)
+				return core.WrapError("filepath.Rel", err)
 			}
 			if relPath == "." {
 				return nil
