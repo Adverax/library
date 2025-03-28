@@ -121,7 +121,7 @@ func WithAppService[T any](constructor ...Constructor[T]) AppOption {
 }
 
 // WithAppDaemon - add daemon to application
-func WithAppDaemon(daemons ...func(ctx context.Context)) AppOption {
+func WithAppDaemon(daemons ...Daemon) AppOption {
 	return func(opts *AppOptions) {
 		for _, daemon := range daemons {
 			opts.constructors = append(opts.constructors, daemon)
