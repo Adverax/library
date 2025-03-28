@@ -87,7 +87,21 @@ func UnwrapLoError(err error) *LoError {
 }
 
 func WrapError(msg string, err error) error {
+	if err == nil {
+		return nil
+	}
+
 	return fmt.Errorf("%s%s%w", msg, ErrDelimiter, err)
+}
+
+func Recover(err *error) {
+	if r := recover(); r != nil {
+		if e, ok := r.(error); ok {
+			*err = e
+		} else {
+			*err = fmt.Errorf("%v", r)
+		}
+	}
 }
 
 var (
