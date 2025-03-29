@@ -21,13 +21,13 @@ const (
 )
 
 const (
-	EntityActionIncomeRequest       = ">>"
-	EntityActionOutcomeRequest      = "<<"
-	EntityActionIncomeResponse      = ">"
-	EntityActionOutcomeResponse     = "<"
-	EntityActionTransitRequest      = ">>>"
-	EntityActionTransitResponse     = "<--"
-	EntityActionTransitNotification = "<<<"
+	EntityActionIncomeRequest   = ">>"
+	EntityActionOutcomeRequest  = "<<"
+	EntityActionIncomeResponse  = ">"
+	EntityActionOutcomeResponse = "<"
+	EntityActionTransitRequest  = ">>>"
+	EntityActionTransitResponse = "<<<"
+	EntityActionNotification    = "<--"
 )
 
 type Formatter interface {
