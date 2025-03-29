@@ -13,22 +13,21 @@ type HttpClient interface {
 // Messenger is abstract http manager
 type Messenger interface {
 	Request(ctx context.Context, request *http.Request) (resp *http.Response, err error)
-	NewRequest() *Request
 }
 
-type messenger struct {
+type BaseMessenger struct {
 	client HttpClient
 	policy policy.Policy
 	codec  Codec
 }
 
-func (that *messenger) NewRequest() *Request {
+func (that *BaseMessenger) NewRequest() *Request {
 	return NewRequest().
 		WithMessenger(that).
 		WithCodec(that.codec)
 }
 
-func (that *messenger) Request(ctx context.Context, request *http.Request) (resp *http.Response, err error) {
+func (that *BaseMessenger) Request(ctx context.Context, request *http.Request) (resp *http.Response, err error) {
 	delivery := &HttpDelivery{
 		Request: request,
 	}

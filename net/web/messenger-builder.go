@@ -7,12 +7,12 @@ import (
 )
 
 type MessengerBuilder struct {
-	messenger *messenger
+	messenger *BaseMessenger
 }
 
 func NewMessengerBuilder() *MessengerBuilder {
 	return &MessengerBuilder{
-		messenger: &messenger{
+		messenger: &BaseMessenger{
 			client: http.DefaultClient,
 			policy: policy.DefaultPolicy,
 			codec:  CodecDefault,
@@ -35,7 +35,7 @@ func (that *MessengerBuilder) WithCodec(codec Codec) *MessengerBuilder {
 	return that
 }
 
-func (that *MessengerBuilder) Build() (Messenger, error) {
+func (that *MessengerBuilder) Build() (*BaseMessenger, error) {
 	if err := that.checkRequiredFields(); err != nil {
 		return nil, err
 	}
