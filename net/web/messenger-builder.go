@@ -1,6 +1,7 @@
 package web
 
 import (
+	"errors"
 	"github.com/adverax/library/policy"
 	"net/http"
 )
@@ -11,7 +12,11 @@ type MessengerBuilder struct {
 
 func NewMessengerBuilder() *MessengerBuilder {
 	return &MessengerBuilder{
-		messenger: &messenger{},
+		messenger: &messenger{
+			client: http.DefaultClient,
+			policy: policy.DefaultPolicy,
+			codec:  CodecDefault,
+		},
 	}
 }
 
@@ -35,27 +40,27 @@ func (that *MessengerBuilder) Build() (Messenger, error) {
 		return nil, err
 	}
 
-	if err := that.updateDefaultFields(); err != nil {
-		return nil, err
-	}
-
 	return that.messenger, nil
 }
 
 func (that *MessengerBuilder) checkRequiredFields() error {
-	return nil
-}
-
-func (that *MessengerBuilder) updateDefaultFields() error {
 	if that.messenger.client == nil {
-		that.messenger.client = http.DefaultClient
+		return ErrRequiredFieldClient
 	}
+
 	if that.messenger.policy == nil {
-		that.messenger.policy = policy.NewDefault()
+		return ErrRequiredFieldPolicy
 	}
+
 	if that.messenger.codec == nil {
-		that.messenger.codec = CodecDefault
+		return ErrRequiredFieldCodec
 	}
 
 	return nil
 }
+
+var (
+	ErrRequiredFieldClient = errors.New("required field 'client' is not set")
+	ErrRequiredFieldPolicy = errors.New("required field 'policy' is not set")
+	ErrRequiredFieldCodec  = errors.New("required field 'codec' is not set")
+)

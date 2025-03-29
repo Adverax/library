@@ -25,6 +25,11 @@ func (that *ThreadBuilder) WithAction(action Action) *ThreadBuilder {
 	return that
 }
 
+func (that *ThreadBuilder) WithTimer(timer Timer) *ThreadBuilder {
+	that.thread.task.timer = timer
+	return that
+}
+
 func (that *ThreadBuilder) WithPolicy(policy policy.Policy) *ThreadBuilder {
 	that.thread.policy = policy
 	return that
@@ -50,6 +55,10 @@ func (that *ThreadBuilder) checkRequiredParams() error {
 
 	if that.thread.task.action == nil {
 		return ErrRequiredFieldAction
+	}
+
+	if that.thread.task.timer == nil {
+		return ErrRequiredFieldTimer
 	}
 
 	return nil

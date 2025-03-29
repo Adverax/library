@@ -178,7 +178,7 @@ func (that *Thread) findErrors() ErrorHandler {
 func (that *Thread) findPolicy() policy.Policy {
 	t := that
 	for t != nil {
-		if t.errors != nil {
+		if t.policy != nil {
 			return t.policy
 		}
 		t = t.parent

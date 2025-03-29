@@ -18,9 +18,9 @@ func (fn TimerFunc) Idle(ctx context.Context) (time.Duration, error) {
 	return fn(ctx)
 }
 
-func NewIntervalTimer(interval core.Duration) Timer {
+func NewIntervalTimer(interval time.Duration) Timer {
 	return TimerFunc(func(ctx context.Context) (time.Duration, error) {
-		return interval.Get(ctx)
+		return interval, nil
 	})
 }
 

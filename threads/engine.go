@@ -18,21 +18,25 @@ type Builder struct {
 	engine *Engine
 }
 
-func NewBuilder(ctx context.Context) *Builder {
-	ctx, cancel := context.WithCancel(core.NewNonCancelableContext(ctx))
+func NewBuilder() *Builder {
 	return &Builder{
 		engine: &Engine{
 			Thread: Thread{
 				priorities: make(map[string]int),
 				classes:    make(map[int]*class, 16),
-				ctx:        ctx,
-				cancel:     cancel,
+				ctx:        context.Background(),
+				cancel:     func() {},
 				identity:   Identity{Name: "ROOT"},
 				errors:     policy.DefaultErrorHandler,
 				policy:     policy.DefaultPolicy,
 			},
 		},
 	}
+}
+
+func (that *Builder) WithContext(ctx context.Context) *Builder {
+	that.engine.ctx, that.engine.cancel = context.WithCancel(core.NewNonCancelableContext(ctx))
+	return that
 }
 
 func (that *Builder) WithIdentity(class, name string) *Builder {

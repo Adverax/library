@@ -23,8 +23,9 @@ func (s *ThreadBuilderShould) TestBuild_RequiredParams_ReturnThread() {
 	const name = "name"
 	action := ActionFunc(func(ctx context.Context) error { return nil })
 	thread, err := NewThreadBuilder().
-		WithAction(action).
 		WithIdentity(class, name).
+		WithAction(action).
+		WithTimer(NewIntervalTimer(10 * time.Millisecond)).
 		Build()
 	assert.NoError(s.T(), err)
 	assert.NotNil(s.T(), thread)
@@ -40,11 +41,12 @@ func (s *ThreadBuilderShould) TestBuild_Execute_BriefMethod() {
 		return nil
 	})
 	ctx := context.Background()
-	mngr, err := NewBuilder(ctx).Build()
+	mngr, err := NewBuilder().Build()
 	require.NoError(s.T(), err)
 	thread, err := NewThreadBuilder().
-		WithAction(action).
 		WithIdentity("class", "name").
+		WithAction(action).
+		WithTimer(NewIntervalTimer(10 * time.Millisecond)).
 		Build()
 	assert.NoError(s.T(), err)
 	assert.NotNil(s.T(), thread)
@@ -68,11 +70,12 @@ func (s *ThreadBuilderShould) TestBuild_Execute_LongMethod() {
 		return nil
 	})
 	ctx := context.Background()
-	mngr, err := NewBuilder(ctx).Build()
+	mngr, err := NewBuilder().Build()
 	require.NoError(s.T(), err)
 	thread, err := NewThreadBuilder().
-		WithAction(action).
 		WithIdentity("class", "name").
+		WithAction(action).
+		WithTimer(NewIntervalTimer(10 * time.Millisecond)).
 		Build()
 	assert.NoError(s.T(), err)
 	assert.NotNil(s.T(), thread)
