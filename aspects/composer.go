@@ -84,7 +84,7 @@ func (that *Composer) init(ctx context.Context) error {
 
 		err := aspect.Init(ctx)
 		if err != nil {
-			return core.WrapError(fmt.Errorf("Error in migrations of aspect %q", name), err)
+			return core.WrapError(fmt.Sprintf("Error in migrations of aspect %q", name), err)
 		}
 	}
 
