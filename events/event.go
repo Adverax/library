@@ -39,3 +39,13 @@ func (that *Event) AsBoolean(defaults bool) bool {
 func (that *Event) AsDuration(defaults time.Duration) time.Duration {
 	return types.Type.Duration.Cast(that.Message, defaults)
 }
+
+type EventEx struct {
+	*Event
+	Targets []string `json:"targets,omitempty"` // Получатели сообщения
+}
+
+func (that *EventEx) String() string {
+	data, _ := json.Marshal(that)
+	return string(data)
+}
