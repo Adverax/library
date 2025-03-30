@@ -22,7 +22,7 @@ type components []*component
 
 // Application - interface for application
 type Application interface {
-	Daemons() []Daemon
+	Daemons(ctx context.Context) []Daemon
 	Init(ctx context.Context)
 	Done(ctx context.Context)
 	Run(ctx context.Context) error
@@ -45,7 +45,7 @@ type App struct {
 	logger     Logger
 }
 
-func (that *App) Daemons() []Daemon {
+func (that *App) Daemons(ctx context.Context) []Daemon {
 	return nil
 }
 
@@ -180,7 +180,7 @@ func build(
 		c(ctx)
 	}
 
-	for _, c := range application.Daemons() {
+	for _, c := range application.Daemons(ctx) {
 		c(ctx)
 	}
 
