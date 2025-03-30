@@ -200,6 +200,9 @@ func newThread() *Thread {
 		priorities: make(map[string]int, 16),
 		classes:    make(map[int]*class, 16),
 		task:       newTask(),
+		policy:     policy.DefaultPolicy,
+		errors:     policy.DefaultErrorHandler,
+		ctx:        context.Background(),
 	}
 }
 

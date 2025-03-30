@@ -84,5 +84,7 @@ func (that *task) LogError(ctx context.Context, logger log.Logger, err error) {
 func newTask() *task {
 	return &task{
 		wakeup: sync.NewTrigger(false),
+		policy: policy.DefaultPolicy,
+		errors: policy.DefaultErrorHandler,
 	}
 }

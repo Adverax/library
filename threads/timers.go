@@ -24,7 +24,7 @@ func NewIntervalTimer(interval time.Duration) Timer {
 	})
 }
 
-func NewOnceTimer(at time.Time) Timer {
+func NewDeadlineTimer(deadline time.Time) Timer {
 	var done bool
 	return TimerFunc(func(ctx context.Context) (time.Duration, error) {
 		if done {
@@ -32,6 +32,18 @@ func NewOnceTimer(at time.Time) Timer {
 		}
 
 		done = true
-		return at.Sub(time.Now()), nil
+		return deadline.Sub(time.Now()), nil
+	})
+}
+
+func NewDurationTimer(duration time.Duration) Timer {
+	var done bool
+	return TimerFunc(func(ctx context.Context) (time.Duration, error) {
+		if done {
+			return time.Minute, core.ErrAbort
+		}
+
+		done = true
+		return duration, nil
 	})
 }

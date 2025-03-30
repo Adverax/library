@@ -3,6 +3,7 @@ package threads
 import (
 	"github.com/adverax/library/core"
 	"github.com/adverax/library/policy"
+	"time"
 )
 
 type ThreadBuilder struct {
@@ -30,6 +31,11 @@ func (that *ThreadBuilder) WithTimer(timer Timer) *ThreadBuilder {
 	return that
 }
 
+func (that *ThreadBuilder) WithWakeup(wakeup Trigger) *ThreadBuilder {
+	that.thread.task.wakeup = wakeup
+	return that
+}
+
 func (that *ThreadBuilder) WithPolicy(policy policy.Policy) *ThreadBuilder {
 	that.thread.policy = policy
 	return that
@@ -42,6 +48,10 @@ func (that *ThreadBuilder) WithErrorHandler(errors ErrorHandler) *ThreadBuilder 
 
 func (that *ThreadBuilder) Build() (*Thread, error) {
 	if err := that.checkRequiredParams(); err != nil {
+		return nil, core.WrapError("Build", err)
+	}
+
+	if err := that.updateDefaultParams(); err != nil {
 		return nil, core.WrapError("Build", err)
 	}
 
@@ -59,6 +69,14 @@ func (that *ThreadBuilder) checkRequiredParams() error {
 
 	if that.thread.task.timer == nil {
 		return ErrRequiredFieldTimer
+	}
+
+	return nil
+}
+
+func (that *ThreadBuilder) updateDefaultParams() error {
+	if that.thread.task.timer == nil {
+		that.thread.task.timer = NewDurationTimer(time.Microsecond)
 	}
 
 	return nil
