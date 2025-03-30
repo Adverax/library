@@ -2,7 +2,6 @@ package events
 
 import (
 	"encoding/json"
-	"fmt"
 	"github.com/adverax/library/types"
 	"time"
 )
@@ -13,8 +12,8 @@ type Event struct {
 }
 
 func (that *Event) String() string {
-	data, _ := json.Marshal(that.Message)
-	return fmt.Sprintf("%s %s", that.Subject, string(data))
+	data, _ := json.Marshal(that)
+	return string(data)
 }
 
 func (that *Event) AsRawMessage(defaults json.RawMessage) json.RawMessage {
