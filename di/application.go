@@ -22,6 +22,7 @@ type components []*component
 
 // Application - interface for application
 type Application interface {
+	Daemons() []Daemon
 	Init(ctx context.Context)
 	Done(ctx context.Context)
 	Run(ctx context.Context) error
@@ -42,6 +43,10 @@ type App struct {
 	dictionary map[string]*component
 	variables  Variables
 	logger     Logger
+}
+
+func (that *App) Daemons() []Daemon {
+	return nil
 }
 
 func (that *App) Variables() Variables {
@@ -172,6 +177,10 @@ func build(
 	application := constructor(ctx)
 
 	for _, c := range opts.constructors {
+		c(ctx)
+	}
+
+	for _, c := range application.Daemons() {
 		c(ctx)
 	}
 
