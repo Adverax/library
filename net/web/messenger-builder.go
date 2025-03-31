@@ -2,8 +2,9 @@ package web
 
 import (
 	"errors"
-	"github.com/adverax/library/policy"
 	"net/http"
+
+	"github.com/adverax/library/policy"
 )
 
 type MessengerBuilder struct {

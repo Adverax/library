@@ -4,11 +4,12 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/adverax/library/core"
 	"io"
 	"net/http"
 	"net/url"
 	"strings"
+
+	"github.com/adverax/library/core"
 )
 
 type Codec interface {

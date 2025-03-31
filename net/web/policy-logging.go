@@ -4,10 +4,11 @@ import (
 	"bytes"
 	"context"
 	"fmt"
-	"github.com/adverax/library/log"
-	"github.com/adverax/library/policy"
 	"net/http"
 	"time"
+
+	"github.com/adverax/library/log"
+	"github.com/adverax/library/policy"
 )
 
 // PolicyWithLogging is a policy that logs the action before executing it.
