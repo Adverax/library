@@ -67,10 +67,6 @@ func (that *ThreadBuilder) checkRequiredParams() error {
 		return ErrRequiredFieldAction
 	}
 
-	if that.thread.task.timer == nil {
-		return ErrRequiredFieldTimer
-	}
-
 	return nil
 }
 

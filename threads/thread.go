@@ -209,5 +209,4 @@ func newThread() *Thread {
 var (
 	ErrRequiredFieldName   = errors.New("Required field 'name'")
 	ErrRequiredFieldAction = errors.New("Required field 'action'")
-	ErrRequiredFieldTimer  = errors.New("Required field 'timer'")
 )
