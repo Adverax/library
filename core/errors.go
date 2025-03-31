@@ -36,7 +36,7 @@ import (
 // Ошибки должны быть сериализованы в JSON строку, которая содержит цепочку ошибок.
 
 const (
-	ErrDelimiter = "::"
+	ErrDelimiter = "~~"
 )
 
 type ErrorLevel int
@@ -66,7 +66,7 @@ func NewError(level ErrorLevel, code int, message string, details error) *Error 
 
 // Error returns the string representation of the error.
 func (that *Error) Error() string {
-	if that.Level >= ErrorLevelNone {
+	if that.Level == ErrorLevelNone {
 		return that.Message
 	}
 	data, _ := json.Marshal(that)
@@ -111,13 +111,49 @@ func UnwrapLastError(err error, level ErrorLevel) *Error {
 	return ee
 }
 
-// ParseError parses the error string and returns the first error in the chain.
-func ParseError(err string) error {
-	if err == "" {
+// SplitError splits the error string into a slice of json.RawMessage.
+func SplitError(err error) []json.RawMessage {
+	if err == nil {
+		return nil
+	}
+	msg := err.Error()
+	if msg == "" {
 		return nil
 	}
 
-	list := strings.Split(err, ErrDelimiter)
+	var res []json.RawMessage
+	list := strings.Split(msg, ErrDelimiter)
+	for _, raw := range list {
+		if raw == "" {
+			continue
+		}
+
+		var msg json.RawMessage
+		if err := json.Unmarshal([]byte(raw), &msg); err != nil {
+			msg = []byte(fmt.Sprintf("%q", raw))
+		}
+		res = append(res, msg)
+	}
+	return res
+}
+
+// MarshalError marshals the error into a JSON byte slice.
+func MarshalError(err error) ([]byte, error) {
+	items := SplitError(err)
+	return json.Marshal(items)
+}
+
+// UnmarshalError unmarshals the error from a JSON string.
+func UnmarshalError(raw []byte) error {
+	if len(raw) == 0 {
+		return nil
+	}
+
+	var list []json.RawMessage
+	if err := json.Unmarshal(raw, &list); err != nil {
+		return WrapError("UnmarshalError", err)
+	}
+
 	var details error
 	for i := len(list) - 1; i >= 0; i-- {
 		details = parseError(list[i], details)
@@ -126,30 +162,35 @@ func ParseError(err string) error {
 	return details
 }
 
-func parseError(text string, details error) error {
+func parseError(raw json.RawMessage, details error) error {
+	if len(raw) == 0 {
+		return details
+	}
+
 	var e Error
-	if err := json.Unmarshal([]byte(text), &e); err != nil {
-		if text == "" {
-			return details
+	if err := json.Unmarshal(raw, &e); err == nil {
+		if e.Level == ErrorLevelNone {
+			if e.Message == "" {
+				return details
+			}
+			if details == nil {
+				return errors.New(e.Message)
+			}
+			return WrapError(e.Message, details)
 		}
-		if details == nil {
-			return errors.New(text)
-		}
-		return WrapError(text, details)
+		e.details = details
+		return &e
 	}
 
-	if e.Level == ErrorLevelNone {
-		if e.Message == "" {
-			return details
-		}
-		if details == nil {
-			return errors.New(e.Message)
-		}
-		return WrapError(e.Message, details)
+	var msg string
+	if err := json.Unmarshal(raw, &msg); err != nil {
+		return WrapError("UnmarshalError", err)
 	}
 
-	e.details = details
-	return &e
+	if details == nil {
+		return errors.New(msg)
+	}
+	return WrapError(msg, details)
 }
 
 // Recover recovers from a panic and sets the error.
