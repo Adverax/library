@@ -41,7 +41,7 @@ func (that *Event) AsDuration(defaults time.Duration) time.Duration {
 }
 
 type EventEx struct {
-	*Event
+	Event
 	Targets []string `json:"targets,omitempty"` // Получатели сообщения
 }
 
