@@ -58,6 +58,10 @@ func (that *App) Variables() Variables {
 	return that.variables
 }
 
+func (that *App) setAspects(aspects []Aspect) {
+	that.aspects.items = aspects
+}
+
 func (that *App) addComponent(component *component) {
 	that.mx.Lock()
 	defer that.mx.Unlock()
@@ -197,8 +201,8 @@ func build(
 	ctx = context.WithValue(ctx, ApplicationContextKey, app)
 
 	application := constructor(ctx)
-	aAspects := application.Aspects(ctx)
-	for _, aspect := range aAspects {
+	app.setAspects(application.Aspects(ctx))
+	for _, aspect := range app.aspects.items {
 		err := SetVariable(ctx, aspect.Name(), aspect)
 		if err != nil {
 			panic(err)
