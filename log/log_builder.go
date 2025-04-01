@@ -65,7 +65,7 @@ var (
 	ErrRequiredFieldExporter = errors.New("exporter is required")
 )
 
-var DummyLogger = newDummyLogger()
+var DefaultLogger = newDummyLogger()
 
 func newDummyLogger() *Log {
 	l, err := NewBuilder().

@@ -4,15 +4,12 @@ import (
 	"context"
 	"fmt"
 	"github.com/adverax/library/access"
+	"github.com/adverax/library/log"
 	"github.com/adverax/library/types/json"
 	"sync"
 )
 
 type Variables = access.ReaderWriter
-
-type Logger interface {
-	Debugf(ctx context.Context, format string, args ...interface{})
-}
 
 type Daemon = constructor
 
@@ -28,11 +25,12 @@ type Application interface {
 	Run(ctx context.Context) error
 }
 
-func newApp(logger Logger) *App {
+func newApp(ctx context.Context, options AppOptions) *App {
 	return &App{
 		dictionary: make(map[string]*component),
 		variables:  make(json.Map),
-		logger:     logger,
+		logger:     options.logger,
+		aspects:    newAspects(ctx, options.aspects, options.logger),
 	}
 }
 
@@ -42,7 +40,8 @@ type App struct {
 	components components
 	dictionary map[string]*component
 	variables  Variables
-	logger     Logger
+	logger     log.Logger
+	aspects    *aspects
 }
 
 func (that *App) Daemons(ctx context.Context) []Daemon {
@@ -62,6 +61,11 @@ func (that *App) addComponent(component *component) {
 }
 
 func (that *App) Init(ctx context.Context) {
+	err := that.aspects.init(ctx)
+	if err != nil {
+		panic(&componentError{"aspect", err.Error()})
+	}
+
 	for _, c := range that.components {
 		if err := c.runInit(ctx, that); err != nil {
 			panic(&componentError{c.name, fmt.Sprintf("init: %s", err.Error())})
@@ -70,6 +74,11 @@ func (that *App) Init(ctx context.Context) {
 }
 
 func (that *App) Done(ctx context.Context) {
+	err := that.aspects.done(ctx)
+	if err != nil {
+		panic(&componentError{"aspect", err.Error()})
+	}
+
 	ctx = context.WithValue(ctx, ApplicationContextKey, that)
 	cs := that.components
 	for i := len(cs) - 1; i >= 0; i-- {
@@ -105,7 +114,8 @@ func (that *App) fetch(_ context.Context, name string) *component {
 
 type AppOptions struct {
 	constructors []constructor
-	logger       Logger
+	aspects      []Aspect
+	logger       log.Logger
 }
 
 type AppOption func(opts *AppOptions)
@@ -135,9 +145,16 @@ func WithAppDaemon(daemons ...Daemon) AppOption {
 }
 
 // WithAppLogger - set logger for application
-func WithAppLogger(logger Logger) AppOption {
+func WithAppLogger(logger log.Logger) AppOption {
 	return func(opts *AppOptions) {
 		opts.logger = logger
+	}
+}
+
+// WithAspects - add aspects to application
+func WithAspects(aspects ...Aspect) AppOption {
+	return func(opts *AppOptions) {
+		opts.aspects = append(opts.aspects, aspects...)
 	}
 }
 
@@ -171,7 +188,7 @@ func build(
 	constructor Constructor[Application],
 	opts AppOptions,
 ) (a Application, c context.Context) {
-	app := newApp(opts.logger)
+	app := newApp(ctx, opts)
 	ctx = context.WithValue(ctx, ApplicationContextKey, app)
 
 	application := constructor(ctx)
@@ -221,16 +238,10 @@ func SetVariable[T any](ctx context.Context, key string, val T) error {
 
 func buildAppOptions(options ...AppOption) AppOptions {
 	opts := AppOptions{
-		logger: &dummyLogger{},
+		logger: log.DefaultLogger,
 	}
 	for _, o := range options {
 		o(&opts)
 	}
 	return opts
-}
-
-type dummyLogger struct{}
-
-func (that *dummyLogger) Debugf(ctx context.Context, format string, args ...interface{}) {
-	// empty
 }

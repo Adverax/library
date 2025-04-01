@@ -94,7 +94,7 @@ func New(sniffer Sniffer, logger log.Logger) *Bus {
 	}
 
 	if logger == nil {
-		logger = log.DummyLogger
+		logger = log.DefaultLogger
 	}
 
 	return &Bus{
