@@ -2,6 +2,7 @@ package threads
 
 import (
 	"context"
+	"github.com/adverax/library/sync"
 
 	"github.com/adverax/library/core"
 	"github.com/adverax/library/policy"
@@ -22,6 +23,7 @@ func NewBuilder() *Builder {
 				identity:   Identity{Name: "ROOT"},
 				errors:     policy.DefaultErrorHandler,
 				policy:     policy.DefaultPolicy,
+				control:    sync.DefaultControl,
 			},
 		},
 	}
@@ -44,6 +46,11 @@ func (that *Builder) WithErrorHandler(errors ErrorHandler) *Builder {
 
 func (that *Builder) WithPolicy(policy policy.Policy) *Builder {
 	that.engine.policy = policy
+	return that
+}
+
+func (that *Builder) WithControl(control Control) *Builder {
+	that.engine.control = control
 	return that
 }
 

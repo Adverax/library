@@ -41,6 +41,11 @@ func (that *ThreadBuilder) WithPolicy(policy policy.Policy) *ThreadBuilder {
 	return that
 }
 
+func (that *ThreadBuilder) WithControl(control Control) *ThreadBuilder {
+	that.thread.control = control
+	return that
+}
+
 func (that *ThreadBuilder) WithErrorHandler(errors ErrorHandler) *ThreadBuilder {
 	that.thread.errors = errors
 	return that

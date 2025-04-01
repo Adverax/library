@@ -42,6 +42,11 @@ type Action = policy.Action
 
 type ActionFunc = policy.ActionFunc
 
+type Control interface {
+	Enter()
+	Leave()
+}
+
 type Thread struct {
 	sync.Mutex
 	parent     *Thread
@@ -56,6 +61,7 @@ type Thread struct {
 	class      *class
 	errors     ErrorHandler
 	policy     policy.Policy
+	control    Control
 }
 
 func (that *Thread) Start(ctx context.Context, child *Thread) {
@@ -87,7 +93,10 @@ func (that *Thread) Start(ctx context.Context, child *Thread) {
 	cls.add(child)
 
 	child.wg.Add(1)
+	child.control.Enter()
 	go func() {
+		defer child.control.Leave()
+
 		child.Lock()
 		ctx2, cancel := context.WithCancel(ctx)
 		child.cancel = cancel
@@ -186,10 +195,22 @@ func (that *Thread) findPolicy() policy.Policy {
 	return nil
 }
 
+func (that *Thread) findControl() Control {
+	t := that
+	for t != nil {
+		if t.control != nil {
+			return t.control
+		}
+		t = t.parent
+	}
+	return nil
+}
+
 func (that *Thread) adopt(parent *Thread) {
 	that.parent = parent
 	that.errors = that.findErrors()
 	that.policy = that.findPolicy()
+	that.control = that.findControl()
 	that.task.errors = that.errors
 	that.task.policy = that.policy
 	that.task.identity = that.identity.String()
