@@ -85,20 +85,12 @@ func (that *aspects) done(ctx context.Context) error {
 	return nil
 }
 
-func newAspects(ctx context.Context, as []Aspect, logger log.Logger) *aspects {
-	for _, aspect := range as {
-		err := SetVariable(ctx, aspect.Name(), aspect)
-		if err != nil {
-			panic(err)
-		}
-	}
-
+func newAspects(logger log.Logger) *aspects {
 	if logger == nil {
 		logger = log.DefaultLogger
 	}
 
 	return &aspects{
 		logger: logger,
-		items:  as,
 	}
 }

@@ -20,17 +20,19 @@ type components []*component
 // Application - interface for application
 type Application interface {
 	Daemons(ctx context.Context) []Daemon
+	Aspects(ctx context.Context) []Aspect
+
 	Init(ctx context.Context)
 	Done(ctx context.Context)
 	Run(ctx context.Context) error
 }
 
-func newApp(ctx context.Context, options AppOptions) *App {
+func newApp(options AppOptions) *App {
 	return &App{
 		dictionary: make(map[string]*component),
 		variables:  make(json.Map),
 		logger:     options.logger,
-		aspects:    newAspects(ctx, options.aspects, options.logger),
+		aspects:    newAspects(options.logger),
 	}
 }
 
@@ -42,6 +44,10 @@ type App struct {
 	variables  Variables
 	logger     log.Logger
 	aspects    *aspects
+}
+
+func (that *App) Aspects(ctx context.Context) []Aspect {
+	return nil
 }
 
 func (that *App) Daemons(ctx context.Context) []Daemon {
@@ -113,9 +119,9 @@ func (that *App) fetch(_ context.Context, name string) *component {
 }
 
 type AppOptions struct {
-	constructors []constructor
-	aspects      []Aspect
-	logger       log.Logger
+	//constructors []constructor
+	//aspects      []Aspect
+	logger log.Logger
 }
 
 type AppOption func(opts *AppOptions)
@@ -126,30 +132,29 @@ func newConstructor[T any](constructor Constructor[T]) func(ctx context.Context)
 	}
 }
 
-// WithAppService - add service to application
-func WithAppService[T any](constructor ...Constructor[T]) AppOption {
-	return func(opts *AppOptions) {
-		for _, c := range constructor {
-			opts.constructors = append(opts.constructors, newConstructor(c))
-		}
-	}
-}
-
-// WithAppDaemons - add daemons to application
-func WithAppDaemons(daemons func() []Daemon) AppOption {
-	return func(opts *AppOptions) {
-		for _, daemon := range daemons() {
-			opts.constructors = append(opts.constructors, daemon)
-		}
-	}
-}
-
-// WithAppAspects - add aspects to application
-func WithAppAspects(aspects func() []Aspect) AppOption {
-	return func(opts *AppOptions) {
-		opts.aspects = append(opts.aspects, aspects()...)
-	}
-}
+//
+//// WithAppService - add service to application
+//func WithAppService[T any](constructor ...Constructor[T]) AppOption {
+//	return func(opts *AppOptions) {
+//		for _, c := range constructor {
+//			opts.constructors = append(opts.constructors, newConstructor(c))
+//		}
+//	}
+//}
+//
+//// WithAppDaemons - add daemons to application
+//func WithAppDaemons(daemons func() []Daemon) AppOption {
+//	return func(opts *AppOptions) {
+//		opts.constructors = append(opts.constructors, daemons()...)
+//	}
+//}
+//
+//// WithAppAspects - add aspects to application
+//func WithAppAspects(aspects func() []Aspect) AppOption {
+//	return func(opts *AppOptions) {
+//		opts.aspects = append(opts.aspects, aspects()...)
+//	}
+//}
 
 // WithAppLogger - set logger for application
 func WithAppLogger(logger log.Logger) AppOption {
@@ -188,14 +193,21 @@ func build(
 	constructor Constructor[Application],
 	opts AppOptions,
 ) (a Application, c context.Context) {
-	app := newApp(ctx, opts)
+	app := newApp(opts)
 	ctx = context.WithValue(ctx, ApplicationContextKey, app)
 
 	application := constructor(ctx)
-
-	for _, c := range opts.constructors {
-		c(ctx)
+	aAspects := application.Aspects(ctx)
+	for _, aspect := range aAspects {
+		err := SetVariable(ctx, aspect.Name(), aspect)
+		if err != nil {
+			panic(err)
+		}
 	}
+
+	//for _, c := range opts.constructors {
+	//	c(ctx)
+	//}
 
 	for _, c := range application.Daemons(ctx) {
 		c(ctx)
