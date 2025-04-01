@@ -31,7 +31,7 @@ func (that *CustomAspect) Define(ctx context.Context) error {
 }
 
 func (that *CustomAspect) Bootstrap(ctx context.Context, next Action) error {
-	return nil
+	return next(ctx)
 }
 
 type aspects struct {
