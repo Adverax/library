@@ -1,4 +1,4 @@
-package template
+package templateFormatter
 
 import (
 	"bytes"

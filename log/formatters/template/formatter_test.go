@@ -1,4 +1,4 @@
-package template
+package templateFormatter
 
 import (
 	"github.com/adverax/library/log"

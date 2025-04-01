@@ -252,11 +252,7 @@ func Example() {
 	ctx = context.WithValue(ctx, EnvironmentContextKey, env)
 
 	// Execute application
-	Execute(
-		ctx,
-		ComponentApplication,
-		WithAppService(ComponentScheduler),
-	)
+	Execute(ctx, ComponentApplication)
 
 	// Output:
 	// Scheduler started
