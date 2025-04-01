@@ -22,6 +22,7 @@ type Application interface {
 	Daemons(ctx context.Context) []Daemon
 	Aspects(ctx context.Context) []Aspect
 
+	Define(ctx context.Context) error
 	Bootstrap(ctx context.Context, next Action) error
 	Init(ctx context.Context)
 	Done(ctx context.Context)
@@ -75,6 +76,10 @@ func (that *App) addComponent(component *component) {
 
 	that.components = append(that.components, component)
 	that.dictionary[component.id] = component
+}
+
+func (that *App) Define(ctx context.Context) error {
+	return that.aspects.define(ctx, that.logger)
 }
 
 func (that *App) Bootstrap(ctx context.Context, next Action) error {
@@ -177,6 +182,11 @@ func Execute(
 	opts := buildAppOptions(options...)
 
 	app, ctx := build(ctx, constructor, opts)
+	err := app.Define(ctx)
+	if err != nil {
+		return err
+	}
+
 	return app.Bootstrap(ctx, func(ctx context.Context) error {
 		app.Init(ctx)
 		defer app.Done(ctx)
