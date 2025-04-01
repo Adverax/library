@@ -20,21 +20,27 @@ type Publisher interface {
 	Publish(ctx context.Context, event Event)
 }
 
-type Bus struct {
+type Control interface {
+	Enter()
+	Leave()
+}
+
+type Engine struct {
 	sync.Mutex
 	subscribers map[string]subscribers
 	sniffer     Sniffer
 	logger      log.Logger
+	control     Control
 }
 
-func (that *Bus) Cleanup() {
+func (that *Engine) Cleanup() {
 	that.Lock()
 	defer that.Unlock()
 
 	that.subscribers = make(map[string]subscribers, 4)
 }
 
-func (that *Bus) On(
+func (that *Engine) On(
 	ctx context.Context,
 	subject string,
 	action Subscriber,
@@ -51,7 +57,7 @@ func (that *Bus) On(
 	that.sniffer.Asserted(ctx, subject, action)
 }
 
-func (that *Bus) Off(
+func (that *Engine) Off(
 	ctx context.Context,
 	subject string,
 	action Subscriber,
@@ -68,7 +74,7 @@ func (that *Bus) Off(
 	}
 }
 
-func (that *Bus) Publish(
+func (that *Engine) Publish(
 	ctx context.Context,
 	event Event,
 ) {
@@ -83,23 +89,12 @@ func (that *Bus) Publish(
 	}
 
 	for _, subscriber := range ss {
-		go subscriber.HandleEvent(ctx, event)
+		that.control.Enter()
+		go that.publish(ctx, subscriber, event)
 	}
 }
 
-// New is constructor for creating instance of the publisher
-func New(sniffer Sniffer, logger log.Logger) *Bus {
-	if sniffer == nil {
-		sniffer = &dummyPublisherSniffer{}
-	}
-
-	if logger == nil {
-		logger = log.DefaultLogger
-	}
-
-	return &Bus{
-		subscribers: make(map[string]subscribers, 4),
-		sniffer:     sniffer,
-		logger:      logger,
-	}
+func (that *Engine) publish(ctx context.Context, subscriber Subscriber, event Event) {
+	defer that.control.Leave()
+	subscriber.HandleEvent(ctx, event)
 }

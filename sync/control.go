@@ -57,8 +57,4 @@ func (that *DummyWaitGroup) WaitWithContext(ctx context.Context) error {
 	return nil
 }
 
-var dummyWaitGroup = new(DummyWaitGroup)
-
-func NewDummyWaitGroup() *DummyWaitGroup {
-	return dummyWaitGroup
-}
+var DefaultControl = new(DummyWaitGroup)

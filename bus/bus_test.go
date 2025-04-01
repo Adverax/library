@@ -8,7 +8,10 @@ import (
 
 func ExampleBus() {
 	ctx := context.Background()
-	bus := New(nil, nil)
+	bus, err := NewBuilder().Build()
+	if err != nil {
+		panic(err)
+	}
 	bus.On(
 		ctx,
 		"subject",
