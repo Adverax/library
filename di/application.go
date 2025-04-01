@@ -135,12 +135,19 @@ func WithAppService[T any](constructor ...Constructor[T]) AppOption {
 	}
 }
 
-// WithAppDaemon - add daemon to application
-func WithAppDaemon(daemons ...Daemon) AppOption {
+// WithAppDaemons - add daemons to application
+func WithAppDaemons(daemons func() []Daemon) AppOption {
 	return func(opts *AppOptions) {
-		for _, daemon := range daemons {
+		for _, daemon := range daemons() {
 			opts.constructors = append(opts.constructors, daemon)
 		}
+	}
+}
+
+// WithAppAspects - add aspects to application
+func WithAppAspects(aspects func() []Aspect) AppOption {
+	return func(opts *AppOptions) {
+		opts.aspects = append(opts.aspects, aspects()...)
 	}
 }
 
@@ -148,13 +155,6 @@ func WithAppDaemon(daemons ...Daemon) AppOption {
 func WithAppLogger(logger log.Logger) AppOption {
 	return func(opts *AppOptions) {
 		opts.logger = logger
-	}
-}
-
-// WithAspects - add aspects to application
-func WithAspects(aspects ...Aspect) AppOption {
-	return func(opts *AppOptions) {
-		opts.aspects = append(opts.aspects, aspects...)
 	}
 }
 
