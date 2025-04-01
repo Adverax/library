@@ -22,6 +22,7 @@ type Application interface {
 	Daemons(ctx context.Context) []Daemon
 	Aspects(ctx context.Context) []Aspect
 
+	Bootstrap(ctx context.Context, next Action) error
 	Init(ctx context.Context)
 	Done(ctx context.Context)
 	Run(ctx context.Context) error
@@ -176,10 +177,12 @@ func Execute(
 	opts := buildAppOptions(options...)
 
 	app, ctx := build(ctx, constructor, opts)
-	app.Init(ctx)
-	defer app.Done(ctx)
+	return app.Bootstrap(ctx, func(ctx context.Context) error {
+		app.Init(ctx)
+		defer app.Done(ctx)
 
-	return app.Run(ctx)
+		return app.Run(ctx)
+	})
 }
 
 // Build - build application
