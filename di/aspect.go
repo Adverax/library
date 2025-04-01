@@ -12,10 +12,10 @@ type Action func(ctx context.Context) error
 type Aspect interface {
 	// Name returns name of aspect
 	Name() string
-	// Define is primary rule for define aspect's entities
-	Define(ctx context.Context) error
 	// Bootstrap is rule for bootstrap aspect
 	Bootstrap(ctx context.Context, next Action) error
+	// Declare is rule for declare aspect
+	Declare(ctx context.Context) error
 	// Init is rule for init aspect
 	Init(ctx context.Context) error
 	// Done is rule for done aspect
@@ -30,12 +30,12 @@ func (that *CustomAspect) Name() string {
 	return "aspect.custom"
 }
 
-func (that *CustomAspect) Define(ctx context.Context) error {
-	return nil
-}
-
 func (that *CustomAspect) Bootstrap(ctx context.Context, next Action) error {
 	return next(ctx)
+}
+
+func (that *CustomAspect) Declare(ctx context.Context) error {
+	return nil
 }
 
 func (that *CustomAspect) Init(ctx context.Context) error {
@@ -49,24 +49,6 @@ func (that *CustomAspect) Done(ctx context.Context) error {
 type aspects struct {
 	aspect Aspect
 	next   *aspects
-}
-
-func (that *aspects) define(ctx context.Context, logger log.Logger) error {
-	name := that.aspect.Name()
-	logger.Debugf(ctx, "ASPECT.DEFINE: %s", name)
-	err := SetVariable(ctx, name, that.aspect)
-	if err != nil {
-		panic(err)
-	}
-
-	err = that.aspect.Define(ctx)
-	if err != nil {
-		return fmt.Errorf("aspect %q: %w", name, err)
-	}
-	if that.next != nil {
-		return that.next.define(ctx, logger)
-	}
-	return nil
 }
 
 func (that *aspects) bootstrap(ctx context.Context, logger log.Logger, next Action) error {
@@ -83,18 +65,34 @@ func (that *aspects) bootstrap(ctx context.Context, logger log.Logger, next Acti
 	)
 }
 
-func (that *aspects) init(ctx context.Context, logger log.Logger) error {
+func (that *aspects) declare(ctx context.Context, logger log.Logger) {
+	name := that.aspect.Name()
+	logger.Debugf(ctx, "ASPECT.DEFINE: %s", name)
+	err := SetVariable(ctx, name, that.aspect)
+	if err != nil {
+		panic(err)
+	}
+
+	err = that.aspect.Declare(ctx)
+	if err != nil {
+		panic(fmt.Errorf("aspect %q: %w", name, err))
+	}
+	if that.next != nil {
+		that.next.declare(ctx, logger)
+	}
+}
+
+func (that *aspects) init(ctx context.Context, logger log.Logger) {
 	name := that.aspect.Name()
 	logger.Debugf(ctx, "ASPECT.INIT: %s", name)
 
 	err := that.aspect.Init(ctx)
 	if err != nil {
-		return fmt.Errorf("aspect %q: %w", name, err)
+		panic(fmt.Errorf("aspect %q: %w", name, err))
 	}
 	if that.next != nil {
-		return that.next.init(ctx, logger)
+		that.next.init(ctx, logger)
 	}
-	return nil
 }
 
 func (that *aspects) done(ctx context.Context, logger log.Logger) {

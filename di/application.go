@@ -24,16 +24,16 @@ type Application interface {
 	// Aspects - must return list of aspects
 	Aspects(ctx context.Context) []Aspect
 
-	// Define - called to make base definitions of application
-	Define(ctx context.Context) error
 	// Bootstrap - called to bootstrap application
 	Bootstrap(ctx context.Context, next Action) error
+	// Declare - called to make base definitions of application
+	Declare(ctx context.Context)
 	// Init - called to initialize application
 	Init(ctx context.Context)
-	// Done - called to finalize application
-	Done(ctx context.Context)
 	// Run - called to run application
 	Run(ctx context.Context) error
+	// Done - called to finalize application
+	Done(ctx context.Context)
 }
 
 func newApp(options AppOptions) *App {
@@ -85,20 +85,16 @@ func (that *App) addComponent(component *component) {
 	that.dictionary[component.id] = component
 }
 
-func (that *App) Define(ctx context.Context) error {
-	return that.aspects.define(ctx, that.logger)
-}
-
 func (that *App) Bootstrap(ctx context.Context, next Action) error {
 	return that.aspects.bootstrap(ctx, that.logger, next)
 }
 
-func (that *App) Init(ctx context.Context) {
-	err := that.aspects.init(ctx, that.logger)
-	if err != nil {
-		panic(err)
-	}
+func (that *App) Declare(ctx context.Context) {
+	that.aspects.declare(ctx, that.logger)
+}
 
+func (that *App) Init(ctx context.Context) {
+	that.aspects.init(ctx, that.logger)
 	for _, c := range that.components {
 		if err := c.runInit(ctx, that); err != nil {
 			panic(&componentError{c.name, fmt.Sprintf("init: %s", err.Error())})
@@ -107,13 +103,12 @@ func (that *App) Init(ctx context.Context) {
 }
 
 func (that *App) Done(ctx context.Context) {
-	ctx = context.WithValue(ctx, ApplicationContextKey, that)
-	that.aspects.done(ctx, that.logger)
 	cs := that.components
 	for i := len(cs) - 1; i >= 0; i-- {
 		c := cs[i]
 		c.runDone(ctx, that)
 	}
+	that.aspects.done(ctx, that.logger)
 }
 
 func (that *App) Run(ctx context.Context) error {
@@ -169,12 +164,10 @@ func Execute(
 	opts := buildAppOptions(options...)
 
 	app, ctx := build(ctx, constructor, opts)
-	err := app.Define(ctx)
-	if err != nil {
-		return err
-	}
 
 	return app.Bootstrap(ctx, func(ctx context.Context) error {
+		app.Declare(ctx)
+
 		app.Init(ctx)
 		defer app.Done(ctx)
 
