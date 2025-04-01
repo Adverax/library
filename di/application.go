@@ -94,6 +94,11 @@ func (that *App) Bootstrap(ctx context.Context, next Action) error {
 }
 
 func (that *App) Init(ctx context.Context) {
+	err := that.aspects.init(ctx, that.logger)
+	if err != nil {
+		panic(err)
+	}
+
 	for _, c := range that.components {
 		if err := c.runInit(ctx, that); err != nil {
 			panic(&componentError{c.name, fmt.Sprintf("init: %s", err.Error())})
@@ -103,6 +108,7 @@ func (that *App) Init(ctx context.Context) {
 
 func (that *App) Done(ctx context.Context) {
 	ctx = context.WithValue(ctx, ApplicationContextKey, that)
+	that.aspects.done(ctx, that.logger)
 	cs := that.components
 	for i := len(cs) - 1; i >= 0; i-- {
 		c := cs[i]

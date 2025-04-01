@@ -16,6 +16,10 @@ type Aspect interface {
 	Define(ctx context.Context) error
 	// Bootstrap is rule for bootstrap aspect
 	Bootstrap(ctx context.Context, next Action) error
+	// Init is rule for init aspect
+	Init(ctx context.Context) error
+	// Done is rule for done aspect
+	Done(ctx context.Context) error
 }
 
 // CustomAspect is a base struct for custom aspect
@@ -32,6 +36,14 @@ func (that *CustomAspect) Define(ctx context.Context) error {
 
 func (that *CustomAspect) Bootstrap(ctx context.Context, next Action) error {
 	return next(ctx)
+}
+
+func (that *CustomAspect) Init(ctx context.Context) error {
+	return nil
+}
+
+func (that *CustomAspect) Done(ctx context.Context) error {
+	return nil
 }
 
 type aspects struct {
@@ -69,4 +81,31 @@ func (that *aspects) bootstrap(ctx context.Context, logger log.Logger, next Acti
 			return that.next.bootstrap(ctx, logger, next)
 		},
 	)
+}
+
+func (that *aspects) init(ctx context.Context, logger log.Logger) error {
+	name := that.aspect.Name()
+	logger.Debugf(ctx, "ASPECT.INIT: %s", name)
+
+	err := that.aspect.Init(ctx)
+	if err != nil {
+		return fmt.Errorf("aspect %q: %w", name, err)
+	}
+	if that.next != nil {
+		return that.next.init(ctx, logger)
+	}
+	return nil
+}
+
+func (that *aspects) done(ctx context.Context, logger log.Logger) {
+	name := that.aspect.Name()
+	logger.Debugf(ctx, "ASPECT.DONE: %s", name)
+
+	err := that.aspect.Done(ctx)
+	if err != nil {
+		logger.WithError(err).Errorf(ctx, "ASPECT.DONE: %s", name)
+	}
+	if that.next != nil {
+		that.next.done(ctx, logger)
+	}
 }
