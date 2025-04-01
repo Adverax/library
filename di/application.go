@@ -32,7 +32,6 @@ func newApp(options AppOptions) *App {
 		dictionary: make(map[string]*component),
 		variables:  make(json.Map),
 		logger:     options.logger,
-		aspects:    newAspects(options.logger),
 	}
 }
 
@@ -58,8 +57,15 @@ func (that *App) Variables() Variables {
 	return that.variables
 }
 
-func (that *App) setAspects(aspects []Aspect) {
-	that.aspects.items = aspects
+func (that *App) setAspects(list []Aspect) {
+	var chain *aspects
+	for i := len(list) - 1; i >= 0; i-- {
+		chain = &aspects{
+			aspect: list[i],
+			next:   chain,
+		}
+	}
+	that.aspects = chain
 }
 
 func (that *App) addComponent(component *component) {
@@ -70,12 +76,11 @@ func (that *App) addComponent(component *component) {
 	that.dictionary[component.id] = component
 }
 
-func (that *App) Init(ctx context.Context) {
-	err := that.aspects.init(ctx)
-	if err != nil {
-		panic(&componentError{"aspect", err.Error()})
-	}
+func (that *App) Bootstrap(ctx context.Context, next Action) error {
+	return that.aspects.bootstrap(ctx, that.logger, next)
+}
 
+func (that *App) Init(ctx context.Context) {
 	for _, c := range that.components {
 		if err := c.runInit(ctx, that); err != nil {
 			panic(&componentError{c.name, fmt.Sprintf("init: %s", err.Error())})
@@ -84,11 +89,6 @@ func (that *App) Init(ctx context.Context) {
 }
 
 func (that *App) Done(ctx context.Context) {
-	err := that.aspects.done(ctx)
-	if err != nil {
-		panic(&componentError{"aspect", err.Error()})
-	}
-
 	ctx = context.WithValue(ctx, ApplicationContextKey, that)
 	cs := that.components
 	for i := len(cs) - 1; i >= 0; i-- {
@@ -202,12 +202,6 @@ func build(
 
 	application := constructor(ctx)
 	app.setAspects(application.Aspects(ctx))
-	for _, aspect := range app.aspects.items {
-		err := SetVariable(ctx, aspect.Name(), aspect)
-		if err != nil {
-			panic(err)
-		}
-	}
 
 	//for _, c := range opts.constructors {
 	//	c(ctx)
