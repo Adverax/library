@@ -22,6 +22,14 @@ type BaseMessenger struct {
 	codec  Codec
 }
 
+func NewBaseMessenger(client HttpClient, policy policy.Policy, codec Codec) *BaseMessenger {
+	return &BaseMessenger{
+		client: client,
+		policy: policy,
+		codec:  codec,
+	}
+}
+
 func (that *BaseMessenger) NewRequest() *Request {
 	return NewRequest().
 		WithMessenger(that).
