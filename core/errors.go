@@ -112,6 +112,16 @@ func UnwrapLastError(err error, level ErrorLevel) *Error {
 	return ee
 }
 
+// Cause - returns the root cause of the error.
+func Cause(err error) error {
+	e := err
+	for e != nil {
+		err = e
+		e = errors.Unwrap(err)
+	}
+	return err
+}
+
 // SplitError splits the error string into a slice of json.RawMessage.
 func SplitError(err error) []json.RawMessage {
 	if err == nil {
