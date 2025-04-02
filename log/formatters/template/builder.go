@@ -63,6 +63,11 @@ func (that *Builder) WithPadLevelText(padLevelText bool) *Builder {
 	return that
 }
 
+func (that *Builder) WithPurifier(purifier Purifier) *Builder {
+	that.formatter.purifier = purifier
+	return that
+}
+
 func (that *Builder) Build() (*Formatter, error) {
 	if err := that.checkRequiredFields(); err != nil {
 		return nil, err
