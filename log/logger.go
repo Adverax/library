@@ -23,6 +23,9 @@ const (
 	ErrorLevel
 	// WarnLevel level. Non-critical entries that deserve eyes.
 	WarnLevel
+	// NoticeLevel level. General operational entries about what's going on inside the
+	// application.
+	NoticeLevel
 	// InfoLevel level. General operational entries about what's going on inside the
 	// application.
 	InfoLevel
@@ -34,13 +37,14 @@ const (
 
 var Levels = enums.New[Level](
 	map[Level]string{
-		PanicLevel: "panic",
-		FatalLevel: "fatal",
-		ErrorLevel: "error",
-		WarnLevel:  "warn",
-		InfoLevel:  "info",
-		DebugLevel: "debug",
-		TraceLevel: "trace",
+		PanicLevel:  "panic",
+		FatalLevel:  "fatal",
+		ErrorLevel:  "error",
+		WarnLevel:   "warn",
+		NoticeLevel: "notice",
+		InfoLevel:   "info",
+		DebugLevel:  "debug",
+		TraceLevel:  "trace",
 	},
 )
 
@@ -100,6 +104,7 @@ type LoggerEntry interface {
 	Fatalf(ctx context.Context, format string, args ...interface{})
 	Errorf(ctx context.Context, format string, args ...interface{})
 	Warningf(ctx context.Context, format string, args ...interface{})
+	Noticef(ctx context.Context, format string, args ...interface{})
 	Infof(ctx context.Context, format string, args ...interface{})
 	Debugf(ctx context.Context, format string, args ...interface{})
 	Tracef(ctx context.Context, format string, args ...interface{})
@@ -108,6 +113,7 @@ type LoggerEntry interface {
 	Fatal(ctx context.Context, args ...interface{})
 	Error(ctx context.Context, args ...interface{})
 	Warning(ctx context.Context, args ...interface{})
+	Notice(ctx context.Context, args ...interface{})
 	Info(ctx context.Context, args ...interface{})
 	Debug(ctx context.Context, args ...interface{})
 	Trace(ctx context.Context, args ...interface{})
@@ -119,6 +125,8 @@ type Logger interface {
 	PanicFn(ctx context.Context, fn LogFunction)
 	FatalFn(ctx context.Context, fn LogFunction)
 	ErrorFn(ctx context.Context, fn LogFunction)
+	WarningFn(ctx context.Context, fn LogFunction)
+	NoticeFn(ctx context.Context, fn LogFunction)
 	InfoFn(ctx context.Context, fn LogFunction)
 	DebugFn(ctx context.Context, fn LogFunction)
 	TraceFn(ctx context.Context, fn LogFunction)

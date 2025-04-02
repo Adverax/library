@@ -103,6 +103,10 @@ func (that *Entry) Warningf(ctx context.Context, format string, args ...interfac
 	that.Logf(ctx, WarnLevel, format, args...)
 }
 
+func (that *Entry) Noticef(ctx context.Context, format string, args ...interface{}) {
+	that.Logf(ctx, NoticeLevel, format, args...)
+}
+
 func (that *Entry) Infof(ctx context.Context, format string, args ...interface{}) {
 	that.Logf(ctx, InfoLevel, format, args...)
 }
@@ -129,6 +133,10 @@ func (that *Entry) Error(ctx context.Context, args ...interface{}) {
 
 func (that *Entry) Warning(ctx context.Context, args ...interface{}) {
 	that.Log(ctx, WarnLevel, args...)
+}
+
+func (that *Entry) Notice(ctx context.Context, args ...interface{}) {
+	that.Log(ctx, NoticeLevel, args...)
 }
 
 func (that *Entry) Info(ctx context.Context, args ...interface{}) {

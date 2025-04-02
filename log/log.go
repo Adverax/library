@@ -57,6 +57,10 @@ func (that *Log) WarningFn(ctx context.Context, fn LogFunction) {
 	that.LogFn(ctx, WarnLevel, fn)
 }
 
+func (that *Log) NoticeFn(ctx context.Context, fn LogFunction) {
+	that.LogFn(ctx, NoticeLevel, fn)
+}
+
 func (that *Log) InfoFn(ctx context.Context, fn LogFunction) {
 	that.LogFn(ctx, InfoLevel, fn)
 }
@@ -85,6 +89,10 @@ func (that *Log) Warningf(ctx context.Context, format string, args ...interface{
 	that.Logf(ctx, WarnLevel, format, args...)
 }
 
+func (that *Log) Noticef(ctx context.Context, format string, args ...interface{}) {
+	that.Logf(ctx, NoticeLevel, format, args...)
+}
+
 func (that *Log) Infof(ctx context.Context, format string, args ...interface{}) {
 	that.Logf(ctx, InfoLevel, format, args...)
 }
@@ -111,6 +119,10 @@ func (that *Log) Error(ctx context.Context, args ...interface{}) {
 
 func (that *Log) Warning(ctx context.Context, args ...interface{}) {
 	that.Log(ctx, WarnLevel, args...)
+}
+
+func (that *Log) Notice(ctx context.Context, args ...interface{}) {
+	that.Log(ctx, NoticeLevel, args...)
 }
 
 func (that *Log) Info(ctx context.Context, args ...interface{}) {
