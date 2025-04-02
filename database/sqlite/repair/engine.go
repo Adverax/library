@@ -3,13 +3,12 @@ package repair
 import (
 	"bytes"
 	"context"
-	"fmt"
-	"github.com/adverax/library/core"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 
+	"github.com/adverax/library/core"
 	"github.com/adverax/library/database/sqlite/sql"
 	"github.com/adverax/library/files"
 	"github.com/adverax/library/log"
@@ -99,15 +98,13 @@ func (that *Engine) check(ctx context.Context, db sql.DB) error {
 		return nil
 	}
 
-	fmt.Println("DATABASE: INTEGRITY CHECK...")
-	that.logger.Info(ctx, "DATABASE: INTEGRITY CHECK...")
+	that.logger.Notice(ctx, "DATABASE: INTEGRITY CHECK...")
 	const query = `PRAGMA integrity_check`
 	_, err := db.Exec(ctx, query)
 	if err != nil {
 		return err
 	}
-	fmt.Println("DATABASE: INTEGRITY CHECK FINISHED")
-	that.logger.Info(ctx, "DATABASE: INTEGRITY CHECK FINISHED")
+	that.logger.Notice(ctx, "DATABASE: INTEGRITY CHECK FINISHED")
 	return nil
 }
 
@@ -116,21 +113,18 @@ func (that *Engine) vacuum(ctx context.Context, db sql.DB) error {
 		return nil
 	}
 
-	fmt.Println("DATABASE: VACUUM...")
-	that.logger.Info(ctx, "DATABASE: VACUUM...")
+	that.logger.Notice(ctx, "DATABASE: VACUUM...")
 	const query = `VACUUM`
 	_, err := db.Exec(ctx, query)
 	if err != nil {
 		return err
 	}
-	fmt.Println("DATABASE: VACUUM FINISHED")
-	that.logger.Info(ctx, "DATABASE: VACUUM FINISHED")
+	that.logger.Notice(ctx, "DATABASE: VACUUM FINISHED")
 	return nil
 }
 
 func (that *Engine) recover(ctx context.Context, opener Opener, err error) (sql.DB, error) {
-	fmt.Println("DATABASE: RECOVERING...")
-	that.logger.WithError(err).Info(ctx, "DATABASE: RECOVERING...")
+	that.logger.WithError(err).Notice(ctx, "DATABASE: RECOVERING...")
 
 	filename := opener.FileName()
 	oldFileName := filename + ".old"
@@ -153,8 +147,7 @@ func (that *Engine) recover(ctx context.Context, opener Opener, err error) (sql.
 		return nil, core.WrapError("doRecover", err)
 	}
 
-	fmt.Println("DATABASE: RECOVERED")
-	that.logger.Info(ctx, "DATABASE: RECOVERED")
+	that.logger.Notice(ctx, "DATABASE: RECOVERED")
 
 	_ = os.Rename(filename, oldFileName)
 	_ = os.Rename(newFileName, filename)
@@ -177,8 +170,7 @@ func (that *Engine) doRecover(
 ) error {
 	doctor := filepath.Join(wd, files.Executable("sqlite3"))
 	if !files.FileExists(doctor) {
-		fmt.Println("DATABASE: RECOVERING SKIPPED (can't find sqlite3)")
-		that.logger.Info(ctx, "DATABASE: RECOVERING SKIPPED (can't find sqlite3)")
+		that.logger.Notice(ctx, "DATABASE: RECOVERING SKIPPED (can't find sqlite3)")
 		return nil
 	}
 
@@ -201,16 +193,14 @@ func (that *Engine) doRecover(
 }
 
 func (that *Engine) migrate(ctx context.Context, db sql.DB) error {
-	fmt.Println("APPLY DATABASE MIGRATIONS...")
-	that.logger.Info(ctx, "APPLY DATABASE MIGRATIONS...")
+	that.logger.Notice(ctx, "APPLY DATABASE MIGRATIONS...")
 
 	err := that.migrator.Apply(ctx, db)
 	if err != nil {
 		return core.WrapError("applyMigrations", err)
 	}
 
-	fmt.Println("DATABASE MIGRATIONS APPLIED")
-	that.logger.Info(ctx, "DATABASE MIGRATIONS APPLIED")
+	that.logger.Notice(ctx, "DATABASE MIGRATIONS APPLIED")
 
 	return nil
 }
@@ -262,7 +252,6 @@ func (that *Engine) importData(ctx context.Context, wd string, doctor, src, dst 
 			if line == "" {
 				continue
 			}
-			fmt.Println(line)
 			that.logger.Warning(ctx, line)
 		}
 	}
