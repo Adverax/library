@@ -17,6 +17,18 @@ type Setter interface {
 	SetProperty(ctx context.Context, name string, value interface{}) error
 }
 
+type GetterFunc func(ctx context.Context, name string) (interface{}, error)
+
+func (fn GetterFunc) GetProperty(ctx context.Context, name string) (interface{}, error) {
+	return fn(ctx, name)
+}
+
+type SetterFunc func(ctx context.Context, name string, value interface{}) error
+
+func (fn SetterFunc) SetProperty(ctx context.Context, name string, value interface{}) error {
+	return fn(ctx, name, value)
+}
+
 // GetterSetter is abstract property props & setter
 type GetterSetter interface {
 	Getter
