@@ -2,6 +2,8 @@ package log
 
 import (
 	"context"
+	"time"
+
 	"github.com/adverax/library/enums"
 )
 
@@ -48,7 +50,7 @@ var Levels = enums.New[Level](
 	},
 )
 
-type LogFunction func(ctx context.Context, logger LoggerEntry)
+type LogFunction func(ctx context.Context, logger Logger)
 
 type Fields map[string]interface{}
 
@@ -95,10 +97,11 @@ type LoggerPiece interface {
 	Messagef(ctx context.Context, format string, args ...interface{})
 }
 
-type LoggerEntry interface {
-	WithField(key string, value interface{}) LoggerEntry
-	WithFields(fields Fields) LoggerEntry
-	WithError(err error) LoggerEntry
+type Logger interface {
+	WithField(key string, value interface{}) Logger
+	WithFields(fields Fields) Logger
+	WithError(err error) Logger
+	WithTime(t time.Time) Logger
 
 	Panicf(ctx context.Context, format string, args ...interface{})
 	Fatalf(ctx context.Context, format string, args ...interface{})
@@ -117,10 +120,6 @@ type LoggerEntry interface {
 	Info(ctx context.Context, args ...interface{})
 	Debug(ctx context.Context, args ...interface{})
 	Trace(ctx context.Context, args ...interface{})
-}
-
-type Logger interface {
-	LoggerEntry
 
 	PanicFn(ctx context.Context, fn LogFunction)
 	FatalFn(ctx context.Context, fn LogFunction)

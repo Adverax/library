@@ -48,7 +48,7 @@ func (that *Entry) clone() *Entry {
 	return newEntry
 }
 
-func (that *Entry) WithField(key string, value interface{}) LoggerEntry {
+func (that *Entry) WithField(key string, value interface{}) Logger {
 	return that.withFields(Fields{key: value})
 }
 
@@ -56,7 +56,7 @@ func (that *Entry) withField(key string, value interface{}) *Entry {
 	return that.withFields(Fields{key: value})
 }
 
-func (that *Entry) WithFields(fields Fields) LoggerEntry {
+func (that *Entry) WithFields(fields Fields) Logger {
 	return that.withFields(fields)
 }
 
@@ -70,7 +70,7 @@ func (that *Entry) withFields(fields Fields) *Entry {
 	}
 }
 
-func (that *Entry) WithError(err error) LoggerEntry {
+func (that *Entry) WithError(err error) Logger {
 	return that.withField(ErrorKey, err)
 }
 
@@ -78,7 +78,7 @@ func (that *Entry) withError(err error) *Entry {
 	return that.withField(ErrorKey, err)
 }
 
-func (that *Entry) WithTime(t time.Time) *Entry {
+func (that *Entry) WithTime(t time.Time) Logger {
 	return &Entry{
 		Logger: that.Logger,
 		Data:   that.Data.Clone(),
@@ -157,6 +157,38 @@ func (that *Entry) Logf(ctx context.Context, level Level, format string, args ..
 	}
 }
 
+func (that *Entry) PanicFn(ctx context.Context, fn LogFunction) {
+	that.LogFn(ctx, PanicLevel, fn)
+}
+
+func (that *Entry) FatalFn(ctx context.Context, fn LogFunction) {
+	that.LogFn(ctx, FatalLevel, fn)
+}
+
+func (that *Entry) ErrorFn(ctx context.Context, fn LogFunction) {
+	that.LogFn(ctx, ErrorLevel, fn)
+}
+
+func (that *Entry) WarningFn(ctx context.Context, fn LogFunction) {
+	that.LogFn(ctx, WarnLevel, fn)
+}
+
+func (that *Entry) NoticeFn(ctx context.Context, fn LogFunction) {
+	that.LogFn(ctx, NoticeLevel, fn)
+}
+
+func (that *Entry) InfoFn(ctx context.Context, fn LogFunction) {
+	that.LogFn(ctx, InfoLevel, fn)
+}
+
+func (that *Entry) DebugFn(ctx context.Context, fn LogFunction) {
+	that.LogFn(ctx, DebugLevel, fn)
+}
+
+func (that *Entry) TraceFn(ctx context.Context, fn LogFunction) {
+	that.LogFn(ctx, TraceLevel, fn)
+}
+
 func (that *Entry) Log(ctx context.Context, level Level, args ...interface{}) {
 	if that.Logger.IsLevelEnabled(level) {
 		that.log(ctx, level, fmt.Sprint(args...))
@@ -173,6 +205,23 @@ func (that *Entry) log(ctx context.Context, level Level, msg string) {
 
 	if entry.Level <= PanicLevel {
 		panic(entry)
+	}
+}
+
+func (that *Entry) LogFn(ctx context.Context, level Level, fn LogFunction) {
+	if that.Logger.IsLevelEnabled(level) {
+		entry := that.Logger.newEntry()
+		defer that.Logger.freeEntry(entry)
+
+		entry.Level = level
+		entry.Time = that.Time
+		entry.LogErr = that.LogErr
+		entry.Data = make(Fields, len(that.Data))
+		for k, v := range that.Data {
+			entry.Data[k] = v
+		}
+
+		fn(ctx, entry)
 	}
 }
 

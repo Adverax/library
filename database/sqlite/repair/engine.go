@@ -15,6 +15,8 @@ import (
 	"github.com/adverax/library/os/processes"
 )
 
+const logEntity = "DATABASE"
+
 type Opener interface {
 	// FileName returns database file name
 	FileName() string
@@ -107,13 +109,17 @@ func (that *Engine) check(ctx context.Context, db sql.DB) error {
 		return nil
 	}
 
-	that.logger.Notice(ctx, "DATABASE: INTEGRITY CHECK...")
+	that.logger.
+		WithField(log.FieldKeyEntity, logEntity).
+		Notice(ctx, "INTEGRITY CHECK...")
 	const query = `PRAGMA integrity_check`
 	_, err := db.Exec(ctx, query)
 	if err != nil {
 		return err
 	}
-	that.logger.Notice(ctx, "DATABASE: INTEGRITY CHECK FINISHED")
+	that.logger.
+		WithField(log.FieldKeyEntity, logEntity).
+		Notice(ctx, "INTEGRITY CHECK FINISHED")
 	return nil
 }
 
@@ -122,18 +128,24 @@ func (that *Engine) vacuum(ctx context.Context, db sql.DB) error {
 		return nil
 	}
 
-	that.logger.Notice(ctx, "DATABASE: VACUUM...")
+	that.logger.
+		WithField(log.FieldKeyEntity, logEntity).
+		Notice(ctx, "VACUUM...")
 	const query = `VACUUM`
 	_, err := db.Exec(ctx, query)
 	if err != nil {
 		return err
 	}
-	that.logger.Notice(ctx, "DATABASE: VACUUM FINISHED")
+	that.logger.
+		WithField(log.FieldKeyEntity, logEntity).
+		Notice(ctx, "VACUUM FINISHED")
 	return nil
 }
 
 func (that *Engine) recover(ctx context.Context, opener Opener, err error) (sql.DB, error) {
-	that.logger.WithError(err).Notice(ctx, "DATABASE: RECOVERING...")
+	that.logger.
+		WithField(log.FieldKeyEntity, logEntity).
+		WithError(err).Notice(ctx, "RECOVERING...")
 
 	filename := opener.FileName()
 	oldFileName := filename + ".old"
@@ -156,7 +168,9 @@ func (that *Engine) recover(ctx context.Context, opener Opener, err error) (sql.
 		return nil, core.WrapError("doRecover", err)
 	}
 
-	that.logger.Notice(ctx, "DATABASE: RECOVERED")
+	that.logger.
+		WithField(log.FieldKeyEntity, logEntity).
+		Notice(ctx, "RECOVERED")
 
 	_ = os.Rename(filename, oldFileName)
 	_ = os.Rename(newFileName, filename)
@@ -179,7 +193,9 @@ func (that *Engine) doRecover(
 ) error {
 	doctor := filepath.Join(wd, files.Executable("sqlite3"))
 	if !files.FileExists(doctor) {
-		that.logger.Notice(ctx, "DATABASE: RECOVERING SKIPPED (can't find sqlite3)")
+		that.logger.
+			WithField(log.FieldKeyEntity, logEntity).
+			Notice(ctx, "RECOVERING SKIPPED (can't find sqlite3)")
 		return nil
 	}
 
@@ -202,14 +218,18 @@ func (that *Engine) doRecover(
 }
 
 func (that *Engine) migrate(ctx context.Context, db sql.DB) error {
-	that.logger.Notice(ctx, "APPLY DATABASE MIGRATIONS...")
+	that.logger.
+		WithField(log.FieldKeyEntity, logEntity).
+		Notice(ctx, "APPLY MIGRATIONS...")
 
 	err := that.migrator.Apply(ctx, db)
 	if err != nil {
 		return core.WrapError("applyMigrations", err)
 	}
 
-	that.logger.Notice(ctx, "DATABASE MIGRATIONS APPLIED")
+	that.logger.
+		WithField(log.FieldKeyEntity, logEntity).
+		Notice(ctx, "MIGRATIONS APPLIED")
 
 	return nil
 }

@@ -17,25 +17,25 @@ type Log struct {
 	buffers  *pool[bytes.Buffer]
 }
 
-func (that *Log) WithField(key string, value interface{}) LoggerEntry {
+func (that *Log) WithField(key string, value interface{}) Logger {
 	entry := that.newEntry()
 	defer that.freeEntry(entry)
 	return entry.WithField(key, value)
 }
 
-func (that *Log) WithFields(fields Fields) LoggerEntry {
+func (that *Log) WithFields(fields Fields) Logger {
 	entry := that.newEntry()
 	defer that.freeEntry(entry)
 	return entry.WithFields(fields)
 }
 
-func (that *Log) WithError(err error) LoggerEntry {
+func (that *Log) WithError(err error) Logger {
 	entry := that.newEntry()
 	defer that.freeEntry(entry)
 	return entry.WithError(err)
 }
 
-func (that *Log) WithTime(t time.Time) *Entry {
+func (that *Log) WithTime(t time.Time) Logger {
 	entry := that.newEntry()
 	defer that.freeEntry(entry)
 	return entry.WithTime(t)
