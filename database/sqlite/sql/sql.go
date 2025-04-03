@@ -80,14 +80,10 @@ type Scope interface {
 	Prepare(ctx context.Context, query string) (Stmt, error)
 }
 
-type Source interface {
-	Scope(ctx context.Context) Scope
-}
-
 type DB interface {
 	Scope
 	sync.RWLocker
-	Source
+	Scope(ctx context.Context) Scope
 	Ping() error
 	PingContext(ctx context.Context) error
 	Connection() (*sql.DB, error)
@@ -102,8 +98,8 @@ type DB interface {
 }
 
 type Database interface {
-	Source
 	Scope
+	Scope(ctx context.Context) Scope
 	// Get current database
 	DB() (DB, error)
 	// Get connection to the database
@@ -137,7 +133,6 @@ type Database interface {
 
 type Tx interface {
 	Scope
-	Source
 	Commit(ctx context.Context) error
 	Rollback(ctx context.Context) error
 }

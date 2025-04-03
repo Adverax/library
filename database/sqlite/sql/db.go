@@ -341,14 +341,6 @@ func (that *tx) DbId(ctx context.Context) DbId {
 	return that.db.dbId
 }
 
-func (that *tx) Scope(ctx context.Context) Scope {
-	if scope := FromContext(ctx, that.DbId(ctx)); scope != nil {
-		return scope
-	}
-
-	return that
-}
-
 func (that *tx) WithCancel(ctx context.Context) Scope {
 	return &cancelableExecutorEx{executorEx: that}
 }
@@ -466,14 +458,6 @@ type tx2 struct {
 
 func (that *tx2) DbId(ctx context.Context) DbId {
 	return that.db.dbId
-}
-
-func (that *tx2) Scope(ctx context.Context) Scope {
-	if scope := FromContext(ctx, that.DbId(ctx)); scope != nil {
-		return scope
-	}
-
-	return that
 }
 
 func (that *tx2) WithCancel(ctx context.Context) Scope {

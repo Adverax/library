@@ -413,14 +413,12 @@ func (that *UpdateRequest) Build() *Expr {
 	return expr
 }
 
-func (that *UpdateRequest) Exec(ctx context.Context, source sql.Source) (sql.Result, error) {
-	scope := source.Scope(ctx)
+func (that *UpdateRequest) Exec(ctx context.Context, scope sql.Scope) (sql.Result, error) {
 	request := that.Build()
 	return scope.Exec(ctx, request.Code(), request.Args()...)
 }
 
-func (that *UpdateRequest) Prepare(ctx context.Context, source sql.Source) (sql.Stmt, error) {
-	scope := source.Scope(ctx)
+func (that *UpdateRequest) Prepare(ctx context.Context, scope sql.Scope) (sql.Stmt, error) {
 	request := that.Build()
 	return scope.Prepare(ctx, request.Code())
 }
@@ -588,8 +586,7 @@ func (that *InsertRequest) Build() *Expr {
 	return expr
 }
 
-func (that *InsertRequest) Exec(ctx context.Context, source sql.Source) (sql.Result, error) {
-	scope := source.Scope(ctx)
+func (that *InsertRequest) Exec(ctx context.Context, scope sql.Scope) (sql.Result, error) {
 	request := that.Build()
 	return scope.Exec(ctx, request.Code(), request.Args()...)
 }
@@ -693,14 +690,12 @@ func (that *DeleteRequest) Build() *Expr {
 	return expr
 }
 
-func (that *DeleteRequest) Exec(ctx context.Context, source sql.Source) (sql.Result, error) {
-	scope := source.Scope(ctx)
+func (that *DeleteRequest) Exec(ctx context.Context, scope sql.Scope) (sql.Result, error) {
 	request := that.Build()
 	return scope.Exec(ctx, request.Code(), request.Args()...)
 }
 
-func (that *DeleteRequest) Prepare(ctx context.Context, source sql.Source) (sql.Stmt, error) {
-	scope := source.Scope(ctx)
+func (that *DeleteRequest) Prepare(ctx context.Context, scope sql.Scope) (sql.Stmt, error) {
 	request := that.Build()
 	return scope.Prepare(ctx, request.Code())
 }
