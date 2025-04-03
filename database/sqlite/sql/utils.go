@@ -7,8 +7,8 @@ import (
 )
 
 type SelectRequest interface {
-	Read(ctx context.Context, source Source, reader func(Scanner) error) error
-	ReadRow(ctx context.Context, source Source, reader func(Row) error) error
+	Read(ctx context.Context, scope Scope, reader func(Scanner) error) error
+	ReadRow(ctx context.Context, scope Scope, reader func(Row) error) error
 }
 
 type dummyErrorBuilder struct{}
@@ -40,13 +40,11 @@ func ToContext(
 // Read - reads data from database with context
 func Read(
 	ctx context.Context,
-	source Source,
+	scope Scope,
 	reader func(scanner Scanner) error,
 	query string,
 	args ...interface{},
 ) error {
-	scope := source.Scope(ctx)
-
 	rs, err := scope.Query(ctx, query, args...)
 	if err != nil {
 		return core.WrapError("ExecContext", err)
@@ -72,12 +70,11 @@ func Read(
 // ReadRow - reads single row from database with context
 func ReadRow(
 	ctx context.Context,
-	source Source,
+	scope Scope,
 	reader func(row Row) error,
 	query string,
 	args ...interface{},
 ) error {
-	scope := source.Scope(ctx)
 	r := scope.QueryRow(ctx, query, args...)
 	if err := reader(r); err != nil {
 		return core.WrapError("reader", err)
@@ -89,10 +86,10 @@ func ReadRow(
 // ReadScalar - returns scalar from database
 func ReadScalar[T any](
 	ctx context.Context,
-	source Source,
+	scope Scope,
 	query SelectRequest,
 ) (res T, err error) {
-	err = query.ReadRow(ctx, source, func(scanner Row) error {
+	err = query.ReadRow(ctx, scope, func(scanner Row) error {
 		return scanner.Scan(&res)
 	})
 	return
@@ -101,11 +98,11 @@ func ReadScalar[T any](
 // ReadSlice - returns slice from database
 func ReadSlice[T any](
 	ctx context.Context,
-	source Source,
+	scope Scope,
 	query SelectRequest,
 ) (res []T, err error) {
 	res = make([]T, 0, 256)
-	err = query.Read(ctx, source, func(scanner Scanner) error {
+	err = query.Read(ctx, scope, func(scanner Scanner) error {
 		var id T
 		err := scanner.Scan(&id)
 		if err != nil {
@@ -121,12 +118,12 @@ func ReadSlice[T any](
 // ReadMap - returns map from database
 func ReadMap[T comparable, V any](
 	ctx context.Context,
-	source Source,
+	scope Scope,
 	query SelectRequest,
 ) (res map[T]V, err error) {
 	res = make(map[T]V, 256)
 
-	err = query.Read(ctx, source, func(scanner Scanner) error {
+	err = query.Read(ctx, scope, func(scanner Scanner) error {
 		var id T
 		var val V
 		err := scanner.Scan(&id, &val)

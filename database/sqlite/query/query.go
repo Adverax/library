@@ -343,14 +343,14 @@ func (that *SelectRequest) QueryRow(ctx context.Context, scope sql.Scope) sql.Ro
 	return scope.QueryRow(ctx, request.Code(), request.Args()...)
 }
 
-func (that *SelectRequest) Read(ctx context.Context, source sql.Source, reader func(sql.Scanner) error) error {
+func (that *SelectRequest) Read(ctx context.Context, scope sql.Scope, reader func(sql.Scanner) error) error {
 	request := that.Build()
-	return sql.Read(ctx, source, reader, request.Code(), request.Args()...)
+	return sql.Read(ctx, scope, reader, request.Code(), request.Args()...)
 }
 
-func (that *SelectRequest) ReadRow(ctx context.Context, source sql.Source, reader func(sql.Row) error) error {
+func (that *SelectRequest) ReadRow(ctx context.Context, scope sql.Scope, reader func(sql.Row) error) error {
 	request := that.Build()
-	return sql.ReadRow(ctx, source, reader, request.Code(), request.Args()...)
+	return sql.ReadRow(ctx, scope, reader, request.Code(), request.Args()...)
 }
 
 func (that *SelectRequest) Prepare(ctx context.Context, scope sql.Scope) (sql.Stmt, error) {
