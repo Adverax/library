@@ -2,6 +2,7 @@ package access
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"time"
 )
@@ -29,6 +30,7 @@ type Reader interface {
 	GetFloat(ctx context.Context, name string, defVal float64) (float64, error)
 	GetString(ctx context.Context, name string, defVal string) (string, error)
 	GetDuration(ctx context.Context, name string, defVal time.Duration) (time.Duration, error)
+	GetJson(ctx context.Context, name string, defVal json.RawMessage) (json.RawMessage, error)
 }
 
 // Writer is abstract typed property setter
@@ -38,6 +40,7 @@ type Writer interface {
 	SetFloat(ctx context.Context, name string, value float64) error
 	SetString(ctx context.Context, name string, value string) error
 	SetDuration(ctx context.Context, name string, value time.Duration) error
+	SetJson(ctx context.Context, name string, value json.RawMessage) error
 }
 
 type ReaderGetter interface {

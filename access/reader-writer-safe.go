@@ -2,6 +2,7 @@ package access
 
 import (
 	"context"
+	"encoding/json"
 	"sync"
 	"time"
 )
@@ -87,6 +88,17 @@ func (that *SafeReaderWriter) GetDuration(
 	return that.ReaderWriter.GetDuration(ctx, name, defVal)
 }
 
+func (that *SafeReaderWriter) GetJson(
+	ctx context.Context,
+	name string,
+	defVal json.RawMessage,
+) (json.RawMessage, error) {
+	that.RLock()
+	defer that.RUnlock()
+
+	return that.ReaderWriter.GetJson(ctx, name, defVal)
+}
+
 func (that *SafeReaderWriter) SetBoolean(
 	ctx context.Context,
 	name string,
@@ -150,6 +162,17 @@ func (that *SafeReaderWriter) Transaction(
 	defer that.Unlock()
 
 	return action(ctx, that.ReaderWriter)
+}
+
+func (that *SafeReaderWriter) SetJson(
+	ctx context.Context,
+	name string,
+	value json.RawMessage,
+) error {
+	that.Lock()
+	defer that.Unlock()
+
+	return that.ReaderWriter.SetJson(ctx, name, value)
 }
 
 func NewSafeReaderWriter(rw ReaderWriter) *SafeReaderWriter {

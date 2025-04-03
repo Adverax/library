@@ -2,6 +2,7 @@ package access
 
 import (
 	"context"
+	"encoding/json"
 	"time"
 )
 
@@ -48,6 +49,14 @@ func (that *writer) SetDuration(
 	value time.Duration,
 ) error {
 	return that.SetProperty(ctx, name, value)
+}
+
+func (that *writer) SetJson(
+	ctx context.Context,
+	name string,
+	value json.RawMessage,
+) error {
+	return that.SetProperty(ctx, name, string(value))
 }
 
 // NewWriter is constructor for build Writer, based on the setter

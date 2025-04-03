@@ -2,6 +2,7 @@ package access
 
 import (
 	"context"
+	"encoding/json"
 	"github.com/adverax/library/types"
 	"time"
 )
@@ -48,6 +49,14 @@ func (that *reader) GetDuration(
 	defVal time.Duration,
 ) (res time.Duration, err error) {
 	return types.GetDurationProperty(ctx, that, name, defVal)
+}
+
+func (that *reader) GetJson(
+	ctx context.Context,
+	name string,
+	defVal json.RawMessage,
+) (res json.RawMessage, err error) {
+	return types.GetJsonProperty(ctx, that, name, defVal)
 }
 
 // NewReader is constructor for build Reader, based on the props
