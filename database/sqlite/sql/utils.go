@@ -34,7 +34,7 @@ func ToContext(
 	ctx context.Context,
 	scope Scope,
 ) context.Context {
-	return context.WithValue(ctx, scope.DbId(), scope)
+	return context.WithValue(ctx, scope.DbId(ctx), scope)
 }
 
 // Read - reads data from database with context
