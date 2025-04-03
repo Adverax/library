@@ -60,7 +60,7 @@ func (that *PolicyWithLogging) logRequest(
 		return
 	}
 
-	var logger log.LoggerEntry = that.logger
+	logger := that.logger
 	if that.headers {
 		logger = logger.WithField("headers", that.getHeaders(request))
 	}
