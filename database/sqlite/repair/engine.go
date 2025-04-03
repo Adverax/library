@@ -38,6 +38,21 @@ type Engine struct {
 }
 
 func (that *Engine) Execute(ctx context.Context, opener Opener) (sql.DB, error) {
+	db, err := that.open(ctx, opener)
+	if err != nil {
+		return nil, core.WrapError("open", err)
+	}
+
+	err = that.execute(ctx, db, opener)
+	if err != nil {
+		_ = db.Close()
+		return nil, core.WrapError("execute", err)
+	}
+
+	return db, nil
+}
+
+func (that *Engine) open(ctx context.Context, opener Opener) (sql.DB, error) {
 	db, err := opener.Open(ctx)
 	if err == nil {
 		err = that.control(ctx, db)
@@ -54,12 +69,6 @@ func (that *Engine) Execute(ctx context.Context, opener Opener) (sql.DB, error) 
 	db, err = that.recover(ctx, opener, err)
 	if err != nil {
 		return nil, core.WrapError("recover", err)
-	}
-
-	err = that.execute(ctx, db, opener)
-	if err != nil {
-		_ = db.Close()
-		return nil, core.WrapError("execute", err)
 	}
 
 	return db, nil

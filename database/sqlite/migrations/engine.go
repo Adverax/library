@@ -20,7 +20,7 @@ type Parameters interface {
 }
 
 type Collector interface {
-	AddFunction(sequence string, action MigrationAction)
+	AddAction(sequence string, action MigrationAction)
 	AddScript(sequence string, expression exprs.Expression)
 }
 
@@ -62,7 +62,7 @@ func (that *Engine) Clear() {
 	that.migrations = nil
 }
 
-func (that *Engine) AddFunction(sequence string, action MigrationAction) {
+func (that *Engine) AddAction(sequence string, action MigrationAction) {
 	that.append(sequence, action)
 }
 
