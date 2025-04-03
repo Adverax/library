@@ -14,9 +14,9 @@ const paramMigration = "migration"
 type MigrationAction func(ctx context.Context, scope sql.Scope) error
 
 type Parameters interface {
-	Initialize(ctx context.Context, db sql.DB) (bool, error)
-	GetParam(ctx context.Context, db sql.DB, key string, defVal string) (string, error)
-	SetParam(ctx context.Context, db sql.DB, key string, val string) error
+	Initialize(ctx context.Context, scope sql.Scope) (bool, error)
+	GetParam(ctx context.Context, scope sql.Scope, key string, defVal string) (string, error)
+	SetParam(ctx context.Context, scope sql.Scope, key string, val string) error
 }
 
 type Collector interface {
