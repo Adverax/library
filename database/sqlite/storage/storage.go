@@ -6,6 +6,7 @@ import (
 	"github.com/adverax/library/database/sqlite/query"
 	"github.com/adverax/library/database/sqlite/sql"
 	"github.com/adverax/library/exprs"
+	"github.com/adverax/library/types/json"
 )
 
 type Engine struct {
@@ -40,7 +41,7 @@ CREATE UNIQUE INDEX bootstrap_key_idx ON bootstrap (key);`
 	return true, nil
 }
 
-func (that *Engine) GetParam(ctx context.Context, scope sql.Scope, key string, defVal string) (string, error) {
+func (that *Engine) GetParam(ctx context.Context, scope sql.Scope, key string, defVal json.RawMessage) (json.RawMessage, error) {
 	query := query.NewSelect().
 		Select(query.FIELD("val")).
 		From(query.TABLE("bootstrap")).
@@ -50,16 +51,16 @@ func (that *Engine) GetParam(ctx context.Context, scope sql.Scope, key string, d
 		if errors.Is(err, sql.ErrNoRows) {
 			return defVal, nil
 		}
-		return "", err
+		return nil, err
 	}
-	return val, nil
+	return json.Ensure([]byte(val)), nil
 }
 
-func (that *Engine) SetParam(ctx context.Context, scope sql.Scope, key string, val string) error {
+func (that *Engine) SetParam(ctx context.Context, scope sql.Scope, key string, val json.RawMessage) error {
 	query := query.NewInsert("bootstrap").
 		Columns("key", "val").
 		Values(exprs.VALUE(key), exprs.VALUE(val)).
-		OnConflict("UPDATE", []string{"key"}, query.NewSetter().Set("val", exprs.VALUE(val)))
+		OnConflict("UPDATE", []string{"key"}, query.NewSetter().Set("val", exprs.VALUE(string(val))))
 	request := query.Build()
 	_, err := scope.Exec(ctx, request.Code(), request.Args()...)
 	return err

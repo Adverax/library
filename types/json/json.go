@@ -137,7 +137,7 @@ func Merge(docs ...[]byte) ([]byte, error) {
 var Empty = RawMessage("{}")
 
 func IsEmpty(doc []byte) bool {
-	return len(doc) <= 2
+	return len(doc) == 0
 }
 
 // CoalesceString is a helper function to coalesce a string from multiple documents.

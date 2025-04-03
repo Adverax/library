@@ -2,6 +2,7 @@ package migrations
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"github.com/adverax/library/core"
 	"github.com/adverax/library/database/sqlite/sql"
@@ -15,8 +16,8 @@ type MigrationAction func(ctx context.Context, scope sql.Scope) error
 
 type Parameters interface {
 	Initialize(ctx context.Context, scope sql.Scope) (bool, error)
-	GetParam(ctx context.Context, scope sql.Scope, key string, defVal string) (string, error)
-	SetParam(ctx context.Context, scope sql.Scope, key string, val string) error
+	GetParam(ctx context.Context, scope sql.Scope, key string, defVal json.RawMessage) (json.RawMessage, error)
+	SetParam(ctx context.Context, scope sql.Scope, key string, val json.RawMessage) error
 }
 
 type Collector interface {
@@ -143,11 +144,27 @@ func (that *Engine) getMigrationPoint(ctx context.Context, db sql.DB) (string, e
 }
 
 func (that *Engine) getMigration(ctx context.Context, db sql.DB) (string, error) {
-	return that.parameters.GetParam(ctx, db, paramMigration, "")
+	val, err := that.parameters.GetParam(ctx, db, paramMigration, nil)
+	if err != nil {
+		return "", core.WrapError("getMigration", err)
+	}
+
+	var res string
+	err = json.Unmarshal(val, &res)
+	if err != nil {
+		return "", core.WrapError("unmarshal", err)
+	}
+
+	return res, nil
 }
 
 func (that *Engine) setMigration(ctx context.Context, db sql.DB, value string) error {
-	return that.parameters.SetParam(ctx, db, paramMigration, value)
+	val, err := json.Marshal(value)
+	if err != nil {
+		return core.WrapError("marshal", err)
+	}
+
+	return that.parameters.SetParam(ctx, db, paramMigration, val)
 }
 
 func makeScriptAction(script exprs.Expression) MigrationAction {
