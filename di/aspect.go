@@ -68,12 +68,8 @@ func (that *aspects) bootstrap(ctx context.Context, logger log.Logger, next Acti
 func (that *aspects) declare(ctx context.Context, logger log.Logger) {
 	name := that.aspect.Name()
 	logger.Debugf(ctx, "ASPECT.DEFINE: %s", name)
-	err := SetVariable(ctx, name, that.aspect)
-	if err != nil {
-		panic(err)
-	}
 
-	err = that.aspect.Declare(ctx)
+	err := that.aspect.Declare(ctx)
 	if err != nil {
 		panic(fmt.Errorf("aspect %q: %w", name, err))
 	}

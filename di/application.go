@@ -66,12 +66,17 @@ func (that *App) Variables() Variables {
 	return that.variables
 }
 
-func (that *App) setAspects(list []Aspect) {
+func (that *App) setAspects(ctx context.Context, list []Aspect) {
 	var chain *aspects
 	for i := len(list) - 1; i >= 0; i-- {
+		aspect := list[i]
 		chain = &aspects{
-			aspect: list[i],
+			aspect: aspect,
 			next:   chain,
+		}
+		err := that.variables.SetProperty(ctx, aspect.Name(), aspect)
+		if err != nil {
+			panic(err)
 		}
 	}
 	that.aspects = chain
@@ -194,7 +199,7 @@ func build(
 	ctx = context.WithValue(ctx, ApplicationContextKey, app)
 
 	application := constructor(ctx)
-	app.setAspects(application.Aspects(ctx))
+	app.setAspects(ctx, application.Aspects(ctx))
 
 	for _, c := range application.Daemons(ctx) {
 		c(ctx)
