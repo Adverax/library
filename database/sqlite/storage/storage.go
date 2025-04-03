@@ -53,7 +53,12 @@ func (that *Engine) GetParam(ctx context.Context, scope sql.Scope, key string, d
 		}
 		return nil, err
 	}
-	return json.Ensure([]byte(val)), nil
+
+	if json.IsEmpty([]byte(val)) {
+		return defVal, nil
+	}
+
+	return []byte(val), nil
 }
 
 func (that *Engine) SetParam(ctx context.Context, scope sql.Scope, key string, val json.RawMessage) error {
