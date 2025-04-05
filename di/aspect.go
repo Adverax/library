@@ -12,6 +12,8 @@ type Action func(ctx context.Context) error
 type Aspect interface {
 	// Name returns name of aspect
 	Name() string
+	// Setup is rule for setup aspect
+	Setup(ctx context.Context) error
 	// Bootstrap is rule for bootstrap aspect
 	Bootstrap(ctx context.Context, next Action) error
 	// Declare is rule for declare aspect
@@ -28,6 +30,10 @@ type CustomAspect struct {
 
 func (that *CustomAspect) Name() string {
 	return "aspect.custom"
+}
+
+func (that *CustomAspect) Setup(ctx context.Context) error {
+	return nil
 }
 
 func (that *CustomAspect) Bootstrap(ctx context.Context, next Action) error {
@@ -49,6 +55,19 @@ func (that *CustomAspect) Done(ctx context.Context) error {
 type aspects struct {
 	aspect Aspect
 	next   *aspects
+}
+
+func (that *aspects) setup(ctx context.Context, logger log.Logger) {
+	name := that.aspect.Name()
+	logger.Debugf(ctx, "ASPECT.SETUP: %s", name)
+
+	err := that.aspect.Setup(ctx)
+	if err != nil {
+		panic(fmt.Errorf("aspect %q: %w", name, err))
+	}
+	if that.next != nil {
+		that.next.setup(ctx, logger)
+	}
 }
 
 func (that *aspects) bootstrap(ctx context.Context, logger log.Logger, next Action) error {

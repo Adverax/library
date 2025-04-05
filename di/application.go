@@ -24,6 +24,8 @@ type Application interface {
 	// Aspects - must return list of aspects
 	Aspects(ctx context.Context) []Aspect
 
+	// Setup - called to setup application
+	Setup(ctx context.Context)
 	// Bootstrap - called to bootstrap application
 	Bootstrap(ctx context.Context, next Action) error
 	// Declare - called to make base definitions of application
@@ -88,6 +90,10 @@ func (that *App) addComponent(component *component) {
 
 	that.components = append(that.components, component)
 	that.dictionary[component.id] = component
+}
+
+func (that *App) Setup(ctx context.Context) {
+	that.aspects.setup(ctx, that.logger)
 }
 
 func (that *App) Bootstrap(ctx context.Context, next Action) error {
@@ -169,6 +175,8 @@ func Execute(
 	opts := buildAppOptions(options...)
 
 	app, ctx := build(ctx, constructor, opts)
+
+	app.Setup(ctx)
 
 	return app.Bootstrap(ctx, func(ctx context.Context) error {
 		app.Declare(ctx)
