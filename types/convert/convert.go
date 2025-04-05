@@ -966,9 +966,14 @@ func ConvertTo(value interface{}, to reflect.Type) (reflect.Value, bool) {
 		return reflect.Value{}, false
 	}
 
-	if v, ok := value.(reflect.Value); ok {
+	switch v := value.(type) {
+	case reflect.Value:
 		if v.Type().ConvertibleTo(to) {
 			return v.Convert(to), true
+		}
+	default:
+		if reflect.TypeOf(value).ConvertibleTo(to) {
+			return reflect.ValueOf(value).Convert(to), true
 		}
 	}
 
