@@ -1,0 +1,62 @@
+package types
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/adverax/library/types/convert"
+)
+
+type FloatType struct{}
+
+func (that *FloatType) Is(value interface{}) bool {
+	switch value.(type) {
+	case float32:
+	case float64:
+	case json.Number:
+	default:
+		return false
+	}
+
+	return true
+}
+
+func (that *FloatType) Get(ctx context.Context, getter Getter, name string, defVal float64) (res float64, err error) {
+	return GetFloatProperty(ctx, getter, name, defVal)
+}
+
+func (that *FloatType) TryCast(value interface{}) (float64, bool) {
+	return convert.ConvertToFloat64(value)
+}
+
+func (that *FloatType) Cast(v interface{}, defaults float64) float64 {
+	if vv, ok := that.TryCast(v); ok {
+		return vv
+	}
+	return defaults
+}
+
+// GetFloatProperty is helper for get float property from the getter
+func GetFloatProperty(
+	ctx context.Context,
+	getter Getter,
+	name string,
+	defVal float64,
+) (res float64, err error) {
+	val, err := getter.GetProperty(ctx, name)
+	if err != nil {
+		if errors.Is(err, GetErrNoMatch()) {
+			return defVal, nil
+		}
+		return
+	}
+	if val == nil {
+		return defVal, nil
+	}
+	res, ok := Type.Float.TryCast(val)
+	if ok {
+		return
+	}
+	return 0, fmt.Errorf("can not convert value %v into float with key %q", val, name)
+}
