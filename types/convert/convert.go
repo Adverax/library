@@ -954,3 +954,27 @@ func jsonUnmarshal(data json.RawMessage, value interface{}) error {
 	dec.UseNumber()
 	return dec.Decode(value)
 }
+
+var converters = make(map[reflect.Type]func(value interface{}) (reflect.Value, bool))
+
+func Register(tp reflect.Type, fn func(value interface{}) (reflect.Value, bool)) {
+	converters[tp] = fn
+}
+
+func Convert(value interface{}, tp reflect.Type) (reflect.Value, bool) {
+	if value == nil {
+		return reflect.Value{}, false
+	}
+
+	if v, ok := value.(reflect.Value); ok {
+		if v.Type().ConvertibleTo(tp) {
+			return v.Convert(tp), true
+		}
+	}
+
+	if fn, ok := converters[tp]; ok {
+		return fn(value)
+	}
+
+	return reflect.Value{}, false
+}

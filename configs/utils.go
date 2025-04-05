@@ -5,6 +5,7 @@ import (
 	"crypto/md5"
 	"encoding/json"
 	"fmt"
+	"github.com/adverax/library/types/convert"
 	"reflect"
 	"strings"
 )
@@ -90,9 +91,8 @@ func Assign(ctx context.Context, dst interface{}, src map[string]interface{}) er
 					}
 				}
 			default:
-				val := reflect.ValueOf(value)
-				if val.Type().ConvertibleTo(field.Type()) {
-					field.Set(val.Convert(field.Type()))
+				if v, ok := convert.Convert(value, field.Type()); ok {
+					field.Set(v)
 				}
 			}
 		}

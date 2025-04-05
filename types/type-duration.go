@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/adverax/library/types/convert"
+	"reflect"
 	"time"
 )
 
@@ -58,4 +59,22 @@ func GetDurationProperty(
 		return
 	}
 	return 0, fmt.Errorf("can not convert value %v into duration with key %q", val, name)
+}
+
+func init() {
+	convert.Register(
+		reflect.TypeOf(time.Duration(0)),
+		func(value interface{}) (reflect.Value, bool) {
+			switch vv := value.(type) {
+			case time.Duration:
+				return reflect.ValueOf(vv), true
+			case string:
+				v, err := time.ParseDuration(vv)
+				if err == nil {
+					return reflect.ValueOf(v), true
+				}
+			}
+			return reflect.Value{}, false
+		},
+	)
 }
