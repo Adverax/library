@@ -961,18 +961,18 @@ func Register(tp reflect.Type, fn func(value interface{}) (reflect.Value, bool))
 	converters[tp] = fn
 }
 
-func Convert(value interface{}, tp reflect.Type) (reflect.Value, bool) {
+func ConvertTo(value interface{}, to reflect.Type) (reflect.Value, bool) {
 	if value == nil {
 		return reflect.Value{}, false
 	}
 
 	if v, ok := value.(reflect.Value); ok {
-		if v.Type().ConvertibleTo(tp) {
-			return v.Convert(tp), true
+		if v.Type().ConvertibleTo(to) {
+			return v.Convert(to), true
 		}
 	}
 
-	if fn, ok := converters[tp]; ok {
+	if fn, ok := converters[to]; ok {
 		return fn(value)
 	}
 
