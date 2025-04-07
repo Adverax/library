@@ -1,0 +1,184 @@
+package quantity
+
+import (
+	"encoding/json"
+	"errors"
+)
+
+type Scheme struct {
+	items []*Quant
+}
+
+func (that *Scheme) Items() []*Quant {
+	return that.items
+}
+
+func (that *Scheme) String() string {
+	if that.items == nil {
+		return ""
+	}
+
+	var str string
+	for _, item := range that.items {
+		str += item.String() + ","
+	}
+
+	return str[:len(str)-1]
+}
+
+func (that *Scheme) indexOf(unit Unit) int {
+	for i, item := range that.items {
+		if item.unit == unit {
+			return i
+		}
+	}
+
+	return -1
+}
+
+func (that *Scheme) lookup(unit Unit) *Quant {
+	index := that.indexOf(unit)
+	if index == -1 {
+		return nil
+	}
+
+	return that.items[index]
+}
+
+func (that *Scheme) Decode(value int) *Quantity {
+	if value == 0 {
+		return nil
+	}
+
+	var res []*Quant
+	for i := len(that.items) - 1; i >= 0; i-- {
+		q := that.items[i]
+
+		var amount int
+		if i == 0 {
+			amount = value
+		} else {
+			amount = value % q.amount
+		}
+
+		value = value / q.amount
+		qq := &Quant{unit: q.unit, amount: amount}
+		res = append([]*Quant{qq}, res...)
+	}
+
+	return &Quantity{scheme: that, items: res}
+}
+
+func (that *Scheme) Encode(quant *Quantity) (*Quant, error) {
+	if quant == nil {
+		return that.Zero(), nil
+	}
+
+	var amount int
+	scale := 1
+	i := len(that.items) - 1
+	j := len(quant.items) - 1
+	for ; i >= 0 && j >= 0; i-- {
+		qi := that.items[i]
+		qj := quant.items[j]
+		if qi.unit == qj.unit {
+			amount += scale * qj.amount
+			j--
+		}
+		scale *= qi.amount
+	}
+
+	if j != -1 {
+		return nil, errors.New("not all units are in scheme")
+	}
+
+	return &Quant{amount: amount, unit: that.MinUnits()}, nil
+}
+
+func (that *Scheme) normalize(quant []*Quant) ([]*Quant, error) {
+	if len(quant) == 0 {
+		return nil, nil
+	}
+
+	var used int
+	res := make([]*Quant, 0, len(that.items))
+	for _, item := range that.items {
+		index := indexOf(quant, item.unit)
+		if index == -1 {
+			res = append(res, &Quant{amount: 0, unit: item.unit})
+			continue
+		}
+		res = append(res, quant[index])
+		used++
+	}
+
+	if used != len(quant) {
+		return nil, errors.New("not all units are in scheme")
+	}
+
+	return res, nil
+}
+
+func (that *Scheme) MarshalJSON() ([]byte, error) {
+	return json.Marshal(that.items)
+}
+
+func (that *Scheme) UnmarshalJSON(data []byte) error {
+	if that == nil {
+		return errors.New("scheme is nil")
+	}
+
+	var items []*Quant
+	if err := json.Unmarshal(data, &items); err != nil {
+		return err
+	}
+
+	that.items = items
+	return nil
+}
+
+func (that *Scheme) ParseQuantity(raw QuantString) (*Quantity, error) {
+	items := parseQuantString(raw)
+	norm, err := that.normalize(items)
+	if err != nil {
+		return nil, err
+	}
+
+	return &Quantity{
+		scheme: that,
+		items:  norm,
+	}, nil
+}
+
+func (that *Scheme) MinUnits() Unit {
+	if len(that.items) == 0 {
+		return ""
+	}
+
+	return that.items[len(that.items)-1].unit
+}
+
+func (that *Scheme) Zero() *Quant {
+	return &Quant{amount: 0, unit: that.MinUnits()}
+}
+
+func indexOf(quant []*Quant, unit Unit) int {
+	for i, item := range quant {
+		if item.unit == unit {
+			return i
+		}
+	}
+
+	return -1
+}
+
+// ParseScheme создает схему из строки с единицами измерения.
+func ParseScheme(raw QuantString) (*Scheme, error) {
+	quant := parseQuantString(raw)
+	if len(quant) == 0 {
+		return nil, errors.New("empty scheme")
+	}
+
+	quant[0].amount = 1
+	return &Scheme{items: quant}, nil
+}
