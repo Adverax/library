@@ -205,6 +205,76 @@ func (that *Quantity) IsZero() bool {
 	return true
 }
 
+func (that *Quantity) IsEqual(other *Quantity) bool {
+	if that == nil && other == nil {
+		return true
+	}
+	if that == nil || other == nil {
+		return false
+	}
+	if that.scheme != other.scheme {
+		return false
+	}
+
+	for i, item := range that.items {
+		if !item.IsEqual(other.items[i]) {
+			return false
+		}
+	}
+
+	return true
+}
+
+func (that *Quantity) IsLess(other *Quantity) bool {
+	if that == nil && other == nil {
+		return false
+	}
+	if that == nil || other == nil {
+		return true
+	}
+	if that.scheme != other.scheme {
+		return false
+	}
+
+	for i, item := range that.items {
+		if item.IsLess(other.items[i]) {
+			return true
+		}
+	}
+
+	return false
+}
+
+func (that *Quantity) IsGreater(other *Quantity) bool {
+	if that == nil && other == nil {
+		return false
+	}
+	if that == nil || other == nil {
+		return true
+	}
+	if that.scheme != other.scheme {
+		return false
+	}
+
+	for i, item := range that.items {
+		if item.IsGreater(other.items[i]) {
+			return true
+		}
+	}
+
+	return false
+}
+
+func (that *Quantity) Reset() {
+	if that == nil {
+		return
+	}
+
+	for _, item := range that.items {
+		item.amount = 0
+	}
+}
+
 func NewQuantity(scheme *Scheme) *Quantity {
 	if scheme == nil {
 		return nil
