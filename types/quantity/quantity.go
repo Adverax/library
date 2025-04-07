@@ -189,9 +189,6 @@ func (that *Quantity) Atoms() Unit {
 
 func (that *Quantity) Items(yield func(item *Quant) bool) {
 	for _, item := range that.items {
-		if item.amount == 0 {
-			continue
-		}
 		if !yield(item) {
 			return
 		}
