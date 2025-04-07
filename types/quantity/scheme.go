@@ -92,7 +92,7 @@ func (that *Scheme) Encode(quant *Quantity) (*Quant, error) {
 		return nil, errors.New("not all units are in scheme")
 	}
 
-	return &Quant{amount: amount, unit: that.MinUnits()}, nil
+	return &Quant{amount: amount, unit: that.Atoms()}, nil
 }
 
 func (that *Scheme) normalize(quant []*Quant) ([]*Quant, error) {
@@ -150,7 +150,7 @@ func (that *Scheme) ParseQuantity(raw QuantString) (*Quantity, error) {
 	}, nil
 }
 
-func (that *Scheme) MinUnits() Unit {
+func (that *Scheme) Atoms() Unit {
 	if len(that.items) == 0 {
 		return ""
 	}
@@ -159,7 +159,7 @@ func (that *Scheme) MinUnits() Unit {
 }
 
 func (that *Scheme) Zero() *Quant {
-	return &Quant{amount: 0, unit: that.MinUnits()}
+	return &Quant{amount: 0, unit: that.Atoms()}
 }
 
 func indexOf(quant []*Quant, unit Unit) int {

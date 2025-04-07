@@ -177,6 +177,16 @@ func (that *Quantity) pack() []*Quant {
 	return quant
 }
 
+func (that *Quantity) Atoms() Unit {
+	for i := len(that.items) - 1; i >= 0; i-- {
+		if that.items[i].amount != 0 {
+			return that.items[i].unit
+		}
+	}
+
+	return ""
+}
+
 func NewQuantity(scheme *Scheme) *Quantity {
 	if scheme == nil {
 		return nil
