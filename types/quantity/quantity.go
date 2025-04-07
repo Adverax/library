@@ -187,12 +187,8 @@ func (that *Quantity) Atoms() Unit {
 	return ""
 }
 
-func (that *Quantity) Items(yield func(item *Quant) bool) {
-	for _, item := range that.items {
-		if !yield(item) {
-			return
-		}
-	}
+func (that *Quantity) Items() []*Quant {
+	return that.items
 }
 
 func NewQuantity(scheme *Scheme) *Quantity {

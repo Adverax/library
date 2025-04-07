@@ -154,12 +154,8 @@ func (that *Scheme) Atoms() Unit {
 	return that.items[len(that.items)-1].unit
 }
 
-func (that *Scheme) Items(yield func(item *Quant) bool) {
-	for _, item := range that.items {
-		if !yield(item) {
-			return
-		}
-	}
+func (that *Scheme) Items() []*Quant {
+	return that.items
 }
 
 func (that *Scheme) Zero() *Quant {
