@@ -191,6 +191,20 @@ func (that *Quantity) Items() []*Quant {
 	return that.items
 }
 
+func (that *Quantity) IsZero() bool {
+	if that == nil || that.items == nil {
+		return true
+	}
+
+	for _, item := range that.items {
+		if item.amount != 0 {
+			return false
+		}
+	}
+
+	return true
+}
+
 func NewQuantity(scheme *Scheme) *Quantity {
 	if scheme == nil {
 		return nil
