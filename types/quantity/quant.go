@@ -17,6 +17,14 @@ type Quant struct {
 	unit   Unit // Единица измерения
 }
 
+func (that *Quant) Unit() Unit {
+	return that.unit
+}
+
+func (that *Quant) Amount() int {
+	return that.amount
+}
+
 func (that *Quant) String() string {
 	if that == nil {
 		return ""
