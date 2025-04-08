@@ -67,13 +67,39 @@ func (that *Quantity) Let(quant ...*Quant) error {
 	return nil
 }
 
+func (that *Quantity) Sum(other *Quantity) error {
+	if other == nil {
+		return nil
+	}
+
+	if other.scheme != that.scheme {
+		return fmt.Errorf("scheme mismatch: %s != %s", that.scheme, other.scheme)
+	}
+
+	for _, item := range other.items {
+		err := that.Add(item)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 func (that *Quantity) Add(q *Quant) error {
 	if q.amount < 0 {
 		return that.Sub(&Quant{amount: -q.amount, unit: q.unit})
 	}
 
-	amount := q.amount
 	index := that.indexOf(q.unit)
+	if index == -1 {
+		return fmt.Errorf("unit %s not found in quantity", q.unit)
+	}
+
+	return that.add(index, q.amount, q.unit)
+}
+
+func (that *Quantity) add(index int, amount int, unit Unit) error {
 	for index >= 0 {
 		found := that.items[index]
 		if index == 0 {
@@ -91,7 +117,7 @@ func (that *Quantity) Add(q *Quant) error {
 		index--
 	}
 
-	return fmt.Errorf("unit %s not found in scheme", q.unit)
+	return fmt.Errorf("unit %s not found in scheme", unit)
 }
 
 func (that *Quantity) Sub(q *Quant) error {
