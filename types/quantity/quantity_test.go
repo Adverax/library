@@ -115,7 +115,7 @@ func TestQuantity_MarshalJSON(t *testing.T) {
 			require.NoError(t, err)
 			data, err := json.Marshal(quant)
 			require.NoError(t, err)
-			quant2 := NewQuantity(scheme)
+			quant2 := scheme.New()
 			err = json.Unmarshal(data, quant2)
 			require.NoError(t, err)
 			assert.Equal(t, tt.quant, QuantString(quant2.String()))

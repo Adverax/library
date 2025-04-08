@@ -158,6 +158,18 @@ func (that *Scheme) Zero() *Quant {
 	return &Quant{amount: 0, unit: that.Atoms()}
 }
 
+func (that *Scheme) New() *Quantity {
+	items := make([]*Quant, len(that.items))
+	for i, item := range that.items {
+		items[i] = &Quant{unit: item.unit, amount: 0}
+	}
+
+	return &Quantity{
+		scheme: that,
+		items:  items,
+	}
+}
+
 func indexOf(quant []*Quant, unit Unit) int {
 	for i, item := range quant {
 		if item.unit == unit {

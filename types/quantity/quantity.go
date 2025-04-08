@@ -302,19 +302,3 @@ func (that *Quantity) Reset() {
 		item.amount = 0
 	}
 }
-
-func NewQuantity(scheme *Scheme) *Quantity {
-	if scheme == nil {
-		return nil
-	}
-
-	items := make([]*Quant, len(scheme.items))
-	for i, item := range scheme.items {
-		items[i] = &Quant{unit: item.unit, amount: 0}
-	}
-
-	return &Quantity{
-		scheme: scheme,
-		items:  items,
-	}
-}
