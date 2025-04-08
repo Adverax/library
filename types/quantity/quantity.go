@@ -55,13 +55,15 @@ func (that *Quantity) lookup(unit Unit) *Quant {
 	return that.items[index]
 }
 
-func (that *Quantity) Let(quant *Quant) error {
-	q := that.lookup(quant.unit)
-	if q == nil {
-		return fmt.Errorf("unit %s not found in quantity", quant.unit)
-	}
+func (that *Quantity) Let(quant ...*Quant) error {
+	for _, item := range quant {
+		q := that.lookup(item.unit)
+		if q == nil {
+			return fmt.Errorf("unit %s not found in quantity", item.unit)
+		}
 
-	q.amount = quant.amount
+		q.amount = item.amount
+	}
 	return nil
 }
 

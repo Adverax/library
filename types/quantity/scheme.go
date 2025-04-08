@@ -182,3 +182,8 @@ func ParseScheme(raw QuantString) (*Scheme, error) {
 	quant[0].amount = 1
 	return &Scheme{items: quant}, nil
 }
+
+// NewScheme создает схему из массива единиц измерения.
+func NewScheme(quant ...*Quant) *Scheme {
+	return &Scheme{items: quant}
+}
