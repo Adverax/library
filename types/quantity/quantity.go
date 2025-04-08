@@ -167,7 +167,7 @@ func (that *Quantity) sub(index int, amount int) error {
 }
 
 func (that *Quantity) Encode() (*Quant, error) {
-	return that.scheme.Encode(that)
+	return that.scheme.Encode(that, that.scheme.Atoms())
 }
 
 func (that *Quantity) MarshalJSON() ([]byte, error) {

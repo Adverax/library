@@ -60,7 +60,8 @@ func TestScheme_Decode(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			q := scheme.Decode(test.input)
+			q, err := scheme.Decode(&Quant{amount: test.input, unit: "unit"})
+			require.NoError(t, err)
 			var actual string
 			if test.output == "" {
 				assert.Nil(t, q)
@@ -106,7 +107,7 @@ func TestScheme_Encode(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			qq, err := scheme.ParseQuantity(test.input)
 			require.NoError(t, err)
-			actual, err := scheme.Encode(qq)
+			actual, err := scheme.Encode(qq, "unit")
 			require.NoError(t, err)
 			assert.Equal(t, test.output, actual)
 		})

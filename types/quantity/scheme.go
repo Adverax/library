@@ -41,13 +41,19 @@ func (that *Scheme) lookup(unit Unit) *Quant {
 	return that.items[index]
 }
 
-func (that *Scheme) Decode(value int) *Quantity {
-	if value == 0 {
-		return nil
+func (that *Scheme) Decode(quant *Quant) (*Quantity, error) {
+	index := that.indexOf(quant.unit)
+	if index == -1 {
+		return nil, errors.New("unit not found in scheme")
 	}
 
-	var res []*Quant
-	for i := len(that.items) - 1; i >= 0; i-- {
+	value := quant.amount
+	if value == 0 {
+		return nil, nil
+	}
+
+	var result []*Quant
+	for i := index; i >= 0; i-- {
 		q := that.items[i]
 
 		var amount int
@@ -59,43 +65,33 @@ func (that *Scheme) Decode(value int) *Quantity {
 
 		value = value / q.amount
 		qq := &Quant{unit: q.unit, amount: amount}
-		res = append([]*Quant{qq}, res...)
+		result = append([]*Quant{qq}, result...)
 	}
 
-	return &Quantity{scheme: that, items: res}
+	return &Quantity{scheme: that, items: result}, nil
 }
 
-func (that *Scheme) Encode(quant *Quantity) (*Quant, error) {
-	if quant == nil {
-		return that.Zero(), nil
+func (that *Scheme) Encode(quant *Quantity, unit Unit) (*Quant, error) {
+	if that != quant.scheme {
+		return nil, errors.New("scheme mismatch")
 	}
 
-	var amount int
+	index := that.indexOf(unit)
+	if index == -1 {
+		return nil, errors.New("unit not found in scheme")
+	}
+
 	scale := 1
-	i := len(that.items) - 1
-	j := len(quant.items) - 1
-	for ; i >= 0 && j >= 0; i-- {
-		qi := that.items[i]
-		qj := quant.items[j]
-		if qi.unit == qj.unit {
-			amount += scale * qj.amount
-			j--
-		}
-		scale *= qi.amount
+	var amount int
+	for i := index; i >= 0; i-- {
+		amount += scale * quant.items[i].amount
+		scale *= that.items[i].amount
 	}
 
-	if j != -1 {
-		return nil, errors.New("not all units are in scheme")
-	}
-
-	return &Quant{amount: amount, unit: that.Atoms()}, nil
+	return &Quant{amount: amount, unit: unit}, nil
 }
 
 func (that *Scheme) normalize(quant []*Quant) ([]*Quant, error) {
-	if len(quant) == 0 {
-		return nil, nil
-	}
-
 	var used int
 	res := make([]*Quant, 0, len(that.items))
 	for _, item := range that.items {
