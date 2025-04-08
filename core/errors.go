@@ -215,6 +215,15 @@ func Recover(err *error) {
 	}
 }
 
+// Check checks the errors and panics if any of them is not nil.
+func Check(errors ...error) {
+	for _, err := range errors {
+		if err != nil {
+			panic(err)
+		}
+	}
+}
+
 var (
 	ErrNoMatch  = errors.New("No match")
 	ErrAbort    = errors.New("Abort")
