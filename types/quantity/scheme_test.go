@@ -117,23 +117,23 @@ func TestScheme_Encode(t *testing.T) {
 func TestScheme_Convert(t *testing.T) {
 	type Test struct {
 		name   string
-		src    *Quant
-		to     Unit
+		src    Unit
+		dst    Unit
 		result float64
 	}
 
 	tests := []Test{
 		{
 			name:   "Convert to large unit",
-			src:    &Quant{amount: 100, unit: "unit"},
-			to:     "box",
-			result: 0.1,
+			src:    "unit",
+			dst:    "box",
+			result: 1000,
 		},
 		{
 			name:   "Convert to small unit",
-			src:    &Quant{amount: 1, unit: "box"},
-			to:     "unit",
-			result: 1000,
+			src:    "box",
+			dst:    "unit",
+			result: 0.001,
 		},
 	}
 
@@ -142,7 +142,7 @@ func TestScheme_Convert(t *testing.T) {
 	require.NoError(t, err)
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			result, err := scheme.Convert(test.src, test.to)
+			result, err := scheme.Convert(test.src, test.dst)
 			require.NoError(t, err)
 			assert.Equal(t, test.result, result)
 		})

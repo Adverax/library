@@ -170,34 +170,34 @@ func (that *Scheme) New() *Quantity {
 	}
 }
 
-func (that *Scheme) Convert(quant *Quant, unit Unit) (float64, error) {
-	if quant.unit == unit {
-		return float64(quant.amount), nil
+func (that *Scheme) Convert(src, dst Unit) (float64, error) {
+	if src == dst {
+		return 1, nil
 	}
 
-	index1 := that.indexOf(unit)
+	index1 := that.indexOf(src)
 	if index1 == -1 {
 		return 0, errors.New("unit not found in scheme")
 	}
 
-	index2 := that.indexOf(quant.unit)
+	index2 := that.indexOf(dst)
 	if index2 == -1 {
 		return 0, errors.New("unit not found in scheme")
 	}
 
-	if index1 < index2 {
+	if index1 > index2 {
 		scale := 1
-		for i := index1; i < index2; i++ {
+		for i := index2; i <= index1; i++ {
 			scale *= that.items[i].amount
 		}
-		return float64(scale) / float64(quant.amount), nil
+		return float64(scale), nil
 	}
 
 	scale := 1
-	for i := index2; i <= index1; i++ {
+	for i := index1; i <= index2; i++ {
 		scale *= that.items[i].amount
 	}
-	return float64(quant.amount * scale), nil
+	return 1 / float64(scale), nil
 }
 
 func indexOf(quant []*Quant, unit Unit) int {
