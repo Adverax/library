@@ -113,3 +113,38 @@ func TestScheme_Encode(t *testing.T) {
 		})
 	}
 }
+
+func TestScheme_Convert(t *testing.T) {
+	type Test struct {
+		name   string
+		src    *Quant
+		to     Unit
+		result float64
+	}
+
+	tests := []Test{
+		{
+			name:   "Convert to large unit",
+			src:    &Quant{amount: 100, unit: "unit"},
+			to:     "box",
+			result: 0.1,
+		},
+		{
+			name:   "Convert to small unit",
+			src:    &Quant{amount: 1, unit: "box"},
+			to:     "unit",
+			result: 1000,
+		},
+	}
+
+	raw := QuantString(`box , 10 * blister ,100 * unit`)
+	scheme, err := ParseScheme(raw)
+	require.NoError(t, err)
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			result, err := scheme.Convert(test.src, test.to)
+			require.NoError(t, err)
+			assert.Equal(t, test.result, result)
+		})
+	}
+}
