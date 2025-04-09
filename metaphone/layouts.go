@@ -180,3 +180,19 @@ func init() {
 		}
 	}
 }
+
+func KeyboardRu2Ua(runes []rune) []rune {
+	return layoutRu2UaKeyboard.Translate(runes)
+}
+
+func KeyboardUa2Ru(runes []rune) []rune {
+	return layoutUa2RuKeyboard.Translate(runes)
+}
+
+func PhoneticRu2Ua(runes []rune) []rune {
+	return layoutRu2UaPhonetic.Translate(runes)
+}
+
+func PhoneticUa2Ru(runes []rune) []rune {
+	return layoutUa2RuPhonetic.Translate(runes)
+}
