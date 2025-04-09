@@ -189,6 +189,14 @@ func KeyboardUa2Ru(runes []rune) []rune {
 	return layoutUa2RuKeyboard.Translate(runes)
 }
 
+func KeyboardEn2Ru(runes []rune) []rune {
+	return layoutEn2RuKeyboard.Translate(runes)
+}
+
+func KeyboardEn2Ua(runes []rune) []rune {
+	return layoutEn2UaKeyboard.Translate(runes)
+}
+
 func PhoneticRu2Ua(runes []rune) []rune {
 	return layoutRu2UaPhonetic.Translate(runes)
 }
