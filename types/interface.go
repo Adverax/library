@@ -2,9 +2,7 @@ package types
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"time"
 )
 
 // Getter is abstract property props
@@ -24,30 +22,33 @@ type TypeChecker interface {
 type Typer[T any] interface {
 	TypeChecker
 	Get(ctx context.Context, getter Getter, name string, defVal T) (res T, err error)
+	IsAll(values []interface{}) bool
 	TryCast(value interface{}) (T, bool)
 	Cast(value interface{}, defVal T) T
+	CastAll(value []interface{}) []T
 }
 
-type Types struct {
-	Boolean  Typer[bool]
-	Integer  Typer[int64]
-	Float    Typer[float64]
-	String   Typer[string]
-	Duration Typer[time.Duration]
-	Json     Typer[json.RawMessage]
-}
-
-var Type = &Types{
-	Boolean:  &BooleanType{},
-	Integer:  &IntegerType{},
-	Float:    &FloatType{},
-	String:   &StringType{},
-	Duration: &DurationType{},
-	Json:     &JsonType{},
-}
+var (
+	Boolean  = &BooleanType{}
+	Integer  = &IntegerType{}
+	Float    = &FloatType{}
+	String   = &StringType{}
+	Duration = &DurationType{}
+	Json     = &JsonType{}
+)
 
 var GetErrNoMatch = func() error {
 	return errNoMatch
 }
 
 var errNoMatch = errors.New("no match")
+
+func IsAll(values []interface{}, typ TypeChecker) bool {
+	for _, value := range values {
+		if !typ.Is(value) {
+			return false
+		}
+	}
+
+	return true
+}

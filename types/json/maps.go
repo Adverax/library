@@ -176,7 +176,7 @@ func (that Map) ToBoolean(
 	if err != nil || val == nil {
 		return defVal
 	}
-	return types.Type.Boolean.Cast(val, defVal)
+	return types.Boolean.Cast(val, defVal)
 }
 
 func (that Map) ToString(
@@ -188,7 +188,7 @@ func (that Map) ToString(
 	if err != nil || val == nil {
 		return defVal
 	}
-	return types.Type.String.Cast(val, defVal)
+	return types.String.Cast(val, defVal)
 }
 
 func (that Map) ToInteger(
@@ -200,7 +200,7 @@ func (that Map) ToInteger(
 	if err != nil || val == nil {
 		return defVal
 	}
-	return types.Type.Integer.Cast(val, defVal)
+	return types.Integer.Cast(val, defVal)
 }
 
 func (that Map) ToFloat(
@@ -212,7 +212,7 @@ func (that Map) ToFloat(
 	if err != nil || val == nil {
 		return defVal
 	}
-	return types.Type.Float.Cast(val, defVal)
+	return types.Float.Cast(val, defVal)
 }
 
 func (that Map) ToDuration(
@@ -224,7 +224,7 @@ func (that Map) ToDuration(
 	if err != nil || val == nil {
 		return defVal
 	}
-	return types.Type.Duration.Cast(val, defVal)
+	return types.Duration.Cast(val, defVal)
 }
 
 func (that Map) ToJson(
@@ -236,7 +236,7 @@ func (that Map) ToJson(
 	if err != nil || val == nil {
 		return defVal
 	}
-	return types.Type.Json.Cast(val, defVal)
+	return types.Json.Cast(val, defVal)
 }
 
 func (that Map) ToMap(
@@ -302,7 +302,7 @@ func (that Map) GetBoolean(
 	name string,
 	defVal bool,
 ) (res bool, err error) {
-	return types.Type.Boolean.Get(ctx, that, name, defVal)
+	return types.Boolean.Get(ctx, that, name, defVal)
 }
 
 func (that Map) GetString(
@@ -310,7 +310,7 @@ func (that Map) GetString(
 	name string,
 	defVal string,
 ) (res string, err error) {
-	return types.Type.String.Get(ctx, that, name, defVal)
+	return types.String.Get(ctx, that, name, defVal)
 }
 
 func (that Map) GetInteger(
@@ -318,7 +318,7 @@ func (that Map) GetInteger(
 	name string,
 	defVal int64,
 ) (res int64, err error) {
-	return types.Type.Integer.Get(ctx, that, name, defVal)
+	return types.Integer.Get(ctx, that, name, defVal)
 }
 
 func (that Map) GetFloat(
@@ -326,7 +326,7 @@ func (that Map) GetFloat(
 	name string,
 	defVal float64,
 ) (res float64, err error) {
-	return types.Type.Float.Get(ctx, that, name, defVal)
+	return types.Float.Get(ctx, that, name, defVal)
 }
 
 func (that Map) GetDuration(
@@ -334,7 +334,7 @@ func (that Map) GetDuration(
 	name string,
 	defVal time.Duration,
 ) (res time.Duration, err error) {
-	return types.Type.Duration.Get(ctx, that, name, defVal)
+	return types.Duration.Get(ctx, that, name, defVal)
 }
 
 func (that Map) GetJson(
@@ -342,7 +342,7 @@ func (that Map) GetJson(
 	name string,
 	defVal RawMessage,
 ) (res RawMessage, err error) {
-	return types.Type.Json.Get(ctx, that, name, defVal)
+	return types.Json.Get(ctx, that, name, defVal)
 }
 
 func (that Map) SetBoolean(

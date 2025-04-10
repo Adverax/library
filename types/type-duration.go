@@ -22,8 +22,25 @@ func (that *DurationType) Is(value interface{}) bool {
 	return true
 }
 
+func (that *DurationType) IsAll(values []interface{}) bool {
+	return IsAll(values, that)
+}
+
 func (that *DurationType) Get(ctx context.Context, getter Getter, name string, defVal time.Duration) (res time.Duration, err error) {
-	return GetDurationProperty(ctx, getter, name, defVal)
+	val, err := getter.GetProperty(ctx, name)
+	if err != nil {
+		if errors.Is(err, GetErrNoMatch()) {
+			return defVal, nil
+		}
+		return
+	}
+	if val == nil {
+		return defVal, nil
+	}
+	if res, ok := that.TryCast(val); ok {
+		return res, nil
+	}
+	return 0, fmt.Errorf("can not convert value %v into duration with key %q", val, name)
 }
 
 func (that *DurationType) TryCast(value interface{}) (time.Duration, bool) {
@@ -37,28 +54,12 @@ func (that *DurationType) Cast(v interface{}, defaults time.Duration) time.Durat
 	return defaults
 }
 
-// GetDurationProperty is helper for get duration property from the getter
-func GetDurationProperty(
-	ctx context.Context,
-	getter Getter,
-	name string,
-	defVal time.Duration,
-) (res time.Duration, err error) {
-	val, err := getter.GetProperty(ctx, name)
-	if err != nil {
-		if errors.Is(err, GetErrNoMatch()) {
-			return defVal, nil
-		}
-		return
+func (that *DurationType) CastAll(values []interface{}) []time.Duration {
+	result := make([]time.Duration, len(values))
+	for i, value := range values {
+		result[i] = that.Cast(value, 0)
 	}
-	if val == nil {
-		return defVal, nil
-	}
-	res, ok := Type.Duration.TryCast(val)
-	if ok {
-		return
-	}
-	return 0, fmt.Errorf("can not convert value %v into duration with key %q", val, name)
+	return result
 }
 
 func init() {

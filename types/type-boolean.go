@@ -19,8 +19,25 @@ func (that *BooleanType) Is(value interface{}) bool {
 	return true
 }
 
+func (that *BooleanType) IsAll(values []interface{}) bool {
+	return IsAll(values, that)
+}
+
 func (that *BooleanType) Get(ctx context.Context, getter Getter, name string, defVal bool) (res bool, err error) {
-	return GetBooleanProperty(ctx, getter, name, defVal)
+	val, err := getter.GetProperty(ctx, name)
+	if err != nil {
+		if errors.Is(err, GetErrNoMatch()) {
+			return defVal, nil
+		}
+		return
+	}
+	if val == nil {
+		return defVal, nil
+	}
+	if res, ok := that.TryCast(val); ok {
+		return res, nil
+	}
+	return false, fmt.Errorf("can not convert value %v into boolean with key %q", val, name)
 }
 
 func (that *BooleanType) TryCast(value interface{}) (bool, bool) {
@@ -34,26 +51,10 @@ func (that *BooleanType) Cast(v interface{}, defaults bool) bool {
 	return defaults
 }
 
-// GetBooleanProperty is helper for get boolean property from the getter
-func GetBooleanProperty(
-	ctx context.Context,
-	getter Getter,
-	name string,
-	defVal bool,
-) (res bool, err error) {
-	val, err := getter.GetProperty(ctx, name)
-	if err != nil {
-		if errors.Is(err, GetErrNoMatch()) {
-			return defVal, nil
-		}
-		return
+func (that *BooleanType) CastAll(values []interface{}) []bool {
+	result := make([]bool, len(values))
+	for i, value := range values {
+		result[i] = that.Cast(value, false)
 	}
-	if val == nil {
-		return defVal, nil
-	}
-	res, ok := Type.Boolean.TryCast(val)
-	if ok {
-		return
-	}
-	return false, fmt.Errorf("can not convert value %v into boolean with key %q", val, name)
+	return result
 }

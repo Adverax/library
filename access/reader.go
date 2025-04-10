@@ -16,7 +16,7 @@ func (that *reader) GetBoolean(
 	name string,
 	defVal bool,
 ) (res bool, err error) {
-	return types.GetBooleanProperty(ctx, that, name, defVal)
+	return types.Boolean.Get(ctx, that, name, defVal)
 }
 
 func (that *reader) GetString(
@@ -24,7 +24,7 @@ func (that *reader) GetString(
 	name string,
 	defVal string,
 ) (res string, err error) {
-	return types.GetStringProperty(ctx, that, name, defVal)
+	return types.String.Get(ctx, that, name, defVal)
 }
 
 func (that *reader) GetInteger(
@@ -32,7 +32,7 @@ func (that *reader) GetInteger(
 	name string,
 	defVal int64,
 ) (res int64, err error) {
-	return types.GetIntegerProperty(ctx, that, name, defVal)
+	return types.Integer.Get(ctx, that, name, defVal)
 }
 
 func (that *reader) GetFloat(
@@ -40,7 +40,7 @@ func (that *reader) GetFloat(
 	name string,
 	defVal float64,
 ) (res float64, err error) {
-	return types.GetFloatProperty(ctx, that, name, defVal)
+	return types.Float.Get(ctx, that, name, defVal)
 }
 
 func (that *reader) GetDuration(
@@ -48,7 +48,7 @@ func (that *reader) GetDuration(
 	name string,
 	defVal time.Duration,
 ) (res time.Duration, err error) {
-	return types.GetDurationProperty(ctx, that, name, defVal)
+	return types.Duration.Get(ctx, that, name, defVal)
 }
 
 func (that *reader) GetJson(
@@ -56,7 +56,7 @@ func (that *reader) GetJson(
 	name string,
 	defVal json.RawMessage,
 ) (res json.RawMessage, err error) {
-	return types.GetJsonProperty(ctx, that, name, defVal)
+	return types.Json.Get(ctx, that, name, defVal)
 }
 
 // NewReader is constructor for build Reader, based on the props

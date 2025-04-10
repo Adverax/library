@@ -22,8 +22,25 @@ func (that *FloatType) Is(value interface{}) bool {
 	return true
 }
 
+func (that *FloatType) IsAll(values []interface{}) bool {
+	return IsAll(values, that)
+}
+
 func (that *FloatType) Get(ctx context.Context, getter Getter, name string, defVal float64) (res float64, err error) {
-	return GetFloatProperty(ctx, getter, name, defVal)
+	val, err := getter.GetProperty(ctx, name)
+	if err != nil {
+		if errors.Is(err, GetErrNoMatch()) {
+			return defVal, nil
+		}
+		return
+	}
+	if val == nil {
+		return defVal, nil
+	}
+	if res, ok := that.TryCast(val); ok {
+		return res, nil
+	}
+	return 0, fmt.Errorf("can not convert value %v into float with key %q", val, name)
 }
 
 func (that *FloatType) TryCast(value interface{}) (float64, bool) {
@@ -37,26 +54,10 @@ func (that *FloatType) Cast(v interface{}, defaults float64) float64 {
 	return defaults
 }
 
-// GetFloatProperty is helper for get float property from the getter
-func GetFloatProperty(
-	ctx context.Context,
-	getter Getter,
-	name string,
-	defVal float64,
-) (res float64, err error) {
-	val, err := getter.GetProperty(ctx, name)
-	if err != nil {
-		if errors.Is(err, GetErrNoMatch()) {
-			return defVal, nil
-		}
-		return
+func (that *FloatType) CastAll(values []interface{}) []float64 {
+	result := make([]float64, len(values))
+	for i, value := range values {
+		result[i] = that.Cast(value, 0)
 	}
-	if val == nil {
-		return defVal, nil
-	}
-	res, ok := Type.Float.TryCast(val)
-	if ok {
-		return
-	}
-	return 0, fmt.Errorf("can not convert value %v into float with key %q", val, name)
+	return result
 }

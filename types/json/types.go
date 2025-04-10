@@ -43,7 +43,7 @@ func (s *String) UnmarshalJSON(data []byte) error {
 		*s = "false"
 		return nil
 	default:
-		if val, ok := types.Type.String.TryCast(json.RawMessage(data)); ok {
+		if val, ok := types.String.TryCast(json.RawMessage(data)); ok {
 			*s = String(val)
 			return nil
 		}

@@ -30,8 +30,25 @@ func (that *IntegerType) Is(value interface{}) bool {
 	return true
 }
 
+func (that *IntegerType) IsAll(values []interface{}) bool {
+	return IsAll(values, that)
+}
+
 func (that *IntegerType) Get(ctx context.Context, getter Getter, name string, defVal int64) (res int64, err error) {
-	return GetIntegerProperty(ctx, getter, name, defVal)
+	val, err := getter.GetProperty(ctx, name)
+	if err != nil {
+		if errors.Is(err, GetErrNoMatch()) {
+			return defVal, nil
+		}
+		return
+	}
+	if val == nil {
+		return defVal, nil
+	}
+	if res, ok := that.TryCast(val); ok {
+		return res, nil
+	}
+	return 0, fmt.Errorf("can not convert value %v into integer with key %q", val, name)
 }
 
 func (that *IntegerType) TryCast(value interface{}) (int64, bool) {
@@ -45,26 +62,10 @@ func (that *IntegerType) Cast(v interface{}, defaults int64) int64 {
 	return defaults
 }
 
-// GetIntegerProperty is helper for get integer property from the getter
-func GetIntegerProperty(
-	ctx context.Context,
-	getter Getter,
-	name string,
-	defVal int64,
-) (res int64, err error) {
-	val, err := getter.GetProperty(ctx, name)
-	if err != nil {
-		if errors.Is(err, GetErrNoMatch()) {
-			return defVal, nil
-		}
-		return
+func (that *IntegerType) CastAll(values []interface{}) []int64 {
+	result := make([]int64, len(values))
+	for i, value := range values {
+		result[i] = that.Cast(value, 0)
 	}
-	if val == nil {
-		return defVal, nil
-	}
-	res, ok := Type.Integer.TryCast(val)
-	if ok {
-		return
-	}
-	return 0, fmt.Errorf("can not convert value %v into integer with key %q", val, name)
+	return result
 }

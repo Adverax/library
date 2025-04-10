@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+
 	"github.com/adverax/library/types/convert"
 )
 
@@ -21,8 +22,25 @@ func (that *StringType) Is(value interface{}) bool {
 	return true
 }
 
+func (that *StringType) IsAll(values []interface{}) bool {
+	return IsAll(values, that)
+}
+
 func (that *StringType) Get(ctx context.Context, getter Getter, name string, defVal string) (res string, err error) {
-	return GetStringProperty(ctx, getter, name, defVal)
+	val, err := getter.GetProperty(ctx, name)
+	if err != nil {
+		if errors.Is(err, GetErrNoMatch()) {
+			return defVal, nil
+		}
+		return
+	}
+	if val == nil {
+		return defVal, nil
+	}
+	if res, ok := that.TryCast(val); ok {
+		return res, nil
+	}
+	return "", fmt.Errorf("can not convert value %v into string with key %q", val, name)
 }
 
 func (that *StringType) TryCast(value interface{}) (string, bool) {
@@ -36,26 +54,10 @@ func (that *StringType) Cast(v interface{}, defaults string) string {
 	return defaults
 }
 
-// GetStringProperty is helper for get string property from the getter
-func GetStringProperty(
-	ctx context.Context,
-	getter Getter,
-	name string,
-	defVal string,
-) (res string, err error) {
-	val, err := getter.GetProperty(ctx, name)
-	if err != nil {
-		if errors.Is(err, GetErrNoMatch()) {
-			return defVal, nil
-		}
-		return
+func (that *StringType) CastAll(values []interface{}) []string {
+	result := make([]string, len(values))
+	for i, value := range values {
+		result[i] = that.Cast(value, "")
 	}
-	if val == nil {
-		return defVal, nil
-	}
-	res, ok := Type.String.TryCast(val)
-	if ok {
-		return
-	}
-	return "", fmt.Errorf("can not convert value %v into string with key %q", val, name)
+	return result
 }

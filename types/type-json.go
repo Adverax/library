@@ -21,8 +21,25 @@ func (that *JsonType) Is(value interface{}) bool {
 	return true
 }
 
+func (that *JsonType) IsAll(values []interface{}) bool {
+	return IsAll(values, that)
+}
+
 func (that *JsonType) Get(ctx context.Context, getter Getter, name string, defVal json.RawMessage) (res json.RawMessage, err error) {
-	return GetJsonProperty(ctx, getter, name, defVal)
+	val, err := getter.GetProperty(ctx, name)
+	if err != nil {
+		if errors.Is(err, GetErrNoMatch()) {
+			return defVal, nil
+		}
+		return
+	}
+	if val == nil {
+		return defVal, nil
+	}
+	if res, ok := that.TryCast(val); ok {
+		return res, nil
+	}
+	return nil, fmt.Errorf("can not convert value %v into duration with key %q", val, name)
 }
 
 func (that *JsonType) TryCast(value interface{}) (json.RawMessage, bool) {
@@ -36,28 +53,10 @@ func (that *JsonType) Cast(v interface{}, defaults json.RawMessage) json.RawMess
 	return defaults
 }
 
-// GetJsonProperty is helper for get duration property from the getter
-func GetJsonProperty(
-	ctx context.Context,
-	getter Getter,
-	name string,
-	defVal json.RawMessage,
-) (res json.RawMessage, err error) {
-	val, err := getter.GetProperty(ctx, name)
-	if err != nil {
-		if errors.Is(err, GetErrNoMatch()) {
-			return defVal, nil
-		}
-		return
+func (that *JsonType) CastAll(values []interface{}) []json.RawMessage {
+	result := make([]json.RawMessage, len(values))
+	for i, value := range values {
+		result[i] = that.Cast(value, nil)
 	}
-	if val == nil {
-		return defVal, nil
-	}
-
-	res, ok := Type.Json.TryCast(val)
-	if ok {
-		return res, nil
-	}
-
-	return nil, fmt.Errorf("can not convert value %v into duration with key %q", val, name)
+	return result
 }
