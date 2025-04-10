@@ -21,7 +21,7 @@ func TestScheme_MarshalJSON(t *testing.T) {
 	data, err := scheme.MarshalJSON()
 	require.NoError(t, err)
 
-	expected := `[{"amount":1,"unit":"box"},{"amount":10,"unit":"blisters"},{"amount":100,"unit":"units"}]`
+	expected := `[{"quantity":1,"unit":"box"},{"quantity":10,"unit":"blisters"},{"quantity":100,"unit":"units"}]`
 	require.JSONEq(t, expected, string(data))
 	var scheme2 Scheme
 	err = scheme2.UnmarshalJSON(data)
@@ -60,7 +60,7 @@ func TestScheme_Decode(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			q, err := scheme.Decode(&Quant{amount: test.input, unit: "unit"})
+			q, err := scheme.Decode(&Quant{quantity: test.input, unit: "unit"})
 			require.NoError(t, err)
 			var actual string
 			if test.output == "" {
@@ -85,17 +85,17 @@ func TestScheme_Encode(t *testing.T) {
 		{
 			name:   "Zero",
 			input:  "",
-			output: &Quant{amount: 0, unit: "unit"},
+			output: &Quant{quantity: 0, unit: "unit"},
 		},
 		{
 			name:   "All slices are full",
 			input:  `1*box,2*blister,34*unit`,
-			output: &Quant{amount: 1234, unit: "unit"},
+			output: &Quant{quantity: 1234, unit: "unit"},
 		},
 		{
 			name:   "Only blister is full",
 			input:  `2*blister`,
-			output: &Quant{amount: 200, unit: "unit"},
+			output: &Quant{quantity: 200, unit: "unit"},
 		},
 	}
 

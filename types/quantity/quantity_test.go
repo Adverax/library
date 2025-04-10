@@ -19,8 +19,8 @@ func TestQuantity_Add(t *testing.T) {
 			name:  "Add 1 unit without shift",
 			quant: `box , 9 * blister ,90 * unit`,
 			q: &Quant{
-				amount: 1,
-				unit:   Unit("unit"),
+				quantity: 1,
+				unit:     Unit("unit"),
 			},
 			result: `1*box,9*blister,91*unit`,
 		},
@@ -28,8 +28,8 @@ func TestQuantity_Add(t *testing.T) {
 			name:  "Add 12 unit with shift",
 			quant: `box , 9 * blister ,90 * unit`,
 			q: &Quant{
-				amount: 11,
-				unit:   Unit("unit"),
+				quantity: 11,
+				unit:     Unit("unit"),
 			},
 			result: `2*box,1*unit`,
 		},
@@ -61,8 +61,8 @@ func TestQuantity_Sub(t *testing.T) {
 			name:  "Sub 1 unit without shift",
 			quant: `box , 9 * blister ,90 * unit`,
 			q: &Quant{
-				amount: 1,
-				unit:   Unit("unit"),
+				quantity: 1,
+				unit:     Unit("unit"),
 			},
 			result: `1*box,9*blister,89*unit`,
 		},
@@ -70,8 +70,8 @@ func TestQuantity_Sub(t *testing.T) {
 			name:  "Sub 91 unit with shift",
 			quant: `box , 9 * blister ,90 * unit`,
 			q: &Quant{
-				amount: 91,
-				unit:   Unit("unit"),
+				quantity: 91,
+				unit:     Unit("unit"),
 			},
 			result: `1*box,8*blister,99*unit`,
 		},

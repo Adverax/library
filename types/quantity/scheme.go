@@ -47,7 +47,7 @@ func (that *Scheme) Decode(quant *Quant) (*Quantity, error) {
 		return nil, errors.New("unit not found in scheme")
 	}
 
-	value := quant.amount
+	value := quant.quantity
 	if value == 0 {
 		return nil, nil
 	}
@@ -56,15 +56,15 @@ func (that *Scheme) Decode(quant *Quant) (*Quantity, error) {
 	for i := index; i >= 0; i-- {
 		q := that.items[i]
 
-		var amount int
+		var quantity int
 		if i == 0 {
-			amount = value
+			quantity = value
 		} else {
-			amount = value % q.amount
+			quantity = value % q.quantity
 		}
 
-		value = value / q.amount
-		qq := &Quant{unit: q.unit, amount: amount}
+		value = value / q.quantity
+		qq := &Quant{unit: q.unit, quantity: quantity}
 		result = append([]*Quant{qq}, result...)
 	}
 
@@ -82,13 +82,13 @@ func (that *Scheme) Encode(quant *Quantity, unit Unit) (*Quant, error) {
 	}
 
 	scale := 1
-	var amount int
+	var quantity int
 	for i := index; i >= 0; i-- {
-		amount += scale * quant.items[i].amount
-		scale *= that.items[i].amount
+		quantity += scale * quant.items[i].quantity
+		scale *= that.items[i].quantity
 	}
 
-	return &Quant{amount: amount, unit: unit}, nil
+	return &Quant{quantity: quantity, unit: unit}, nil
 }
 
 func (that *Scheme) normalize(quant []*Quant) ([]*Quant, error) {
@@ -97,7 +97,7 @@ func (that *Scheme) normalize(quant []*Quant) ([]*Quant, error) {
 	for _, item := range that.items {
 		index := indexOf(quant, item.unit)
 		if index == -1 {
-			res = append(res, &Quant{amount: 0, unit: item.unit})
+			res = append(res, &Quant{quantity: 0, unit: item.unit})
 			continue
 		}
 		res = append(res, quant[index])
@@ -155,13 +155,13 @@ func (that *Scheme) Items() []*Quant {
 }
 
 func (that *Scheme) Zero() *Quant {
-	return &Quant{amount: 0, unit: that.Atoms()}
+	return &Quant{quantity: 0, unit: that.Atoms()}
 }
 
 func (that *Scheme) New() *Quantity {
 	items := make([]*Quant, len(that.items))
 	for i, item := range that.items {
-		items[i] = &Quant{unit: item.unit, amount: 0}
+		items[i] = &Quant{unit: item.unit, quantity: 0}
 	}
 
 	return &Quantity{
@@ -188,14 +188,14 @@ func (that *Scheme) Convert(src, dst Unit) (float64, error) {
 	if index1 > index2 {
 		scale := 1
 		for i := index2; i <= index1; i++ {
-			scale *= that.items[i].amount
+			scale *= that.items[i].quantity
 		}
 		return float64(scale), nil
 	}
 
 	scale := 1
 	for i := index1; i <= index2; i++ {
-		scale *= that.items[i].amount
+		scale *= that.items[i].quantity
 	}
 	return 1 / float64(scale), nil
 }
@@ -217,7 +217,7 @@ func ParseScheme(raw QuantString) (*Scheme, error) {
 		return nil, errors.New("empty scheme")
 	}
 
-	quant[0].amount = 1
+	quant[0].quantity = 1
 	return &Scheme{items: quant}, nil
 }
 

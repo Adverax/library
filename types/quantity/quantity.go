@@ -27,7 +27,7 @@ func (that *Quantity) String() string {
 
 	var str string
 	for _, item := range that.items {
-		if item.amount == 0 {
+		if item.quantity == 0 {
 			continue
 		}
 		str += item.String() + ","
@@ -62,7 +62,7 @@ func (that *Quantity) Let(quant ...*Quant) error {
 			return fmt.Errorf("unit %s not found in quantity", item.unit)
 		}
 
-		q.amount = item.amount
+		q.quantity = item.quantity
 	}
 	return nil
 }
@@ -87,8 +87,8 @@ func (that *Quantity) Sum(other *Quantity) error {
 }
 
 func (that *Quantity) Add(q *Quant) error {
-	if q.amount < 0 {
-		return that.Sub(&Quant{amount: -q.amount, unit: q.unit})
+	if q.quantity < 0 {
+		return that.Sub(&Quant{quantity: -q.quantity, unit: q.unit})
 	}
 
 	index := that.indexOf(q.unit)
@@ -96,21 +96,21 @@ func (that *Quantity) Add(q *Quant) error {
 		return fmt.Errorf("unit %s not found in quantity", q.unit)
 	}
 
-	return that.add(index, q.amount, q.unit)
+	return that.add(index, q.quantity, q.unit)
 }
 
 func (that *Quantity) add(index int, amount int, unit Unit) error {
 	for index >= 0 {
 		found := that.items[index]
 		if index == 0 {
-			found.amount += amount
+			found.quantity += amount
 			return nil
 		}
 
-		sum := found.amount + amount
+		sum := found.quantity + amount
 		s := that.scheme.items[index]
-		found.amount = sum % s.amount
-		amount = sum / s.amount
+		found.quantity = sum % s.quantity
+		amount = sum / s.quantity
 		if sum == 0 {
 			return nil
 		}
@@ -121,8 +121,8 @@ func (that *Quantity) add(index int, amount int, unit Unit) error {
 }
 
 func (that *Quantity) Sub(q *Quant) error {
-	if q.amount < 0 {
-		return that.Add(&Quant{amount: -q.amount, unit: q.unit})
+	if q.quantity < 0 {
+		return that.Add(&Quant{quantity: -q.quantity, unit: q.unit})
 	}
 
 	index := that.indexOf(q.unit)
@@ -130,7 +130,7 @@ func (that *Quantity) Sub(q *Quant) error {
 		return fmt.Errorf("unit %s not found in quantity", q.unit)
 	}
 
-	return that.sub(index, q.amount)
+	return that.sub(index, q.quantity)
 }
 
 func (that *Quantity) sub(index int, amount int) error {
@@ -140,29 +140,29 @@ func (that *Quantity) sub(index int, amount int) error {
 
 	found := that.items[index]
 	if index == 0 {
-		if found.amount < amount {
+		if found.quantity < amount {
 			return fmt.Errorf("not enough quantity to subtract")
 		}
-		found.amount -= amount
+		found.quantity -= amount
 		return nil
 	}
 
-	sub := found.amount - amount
+	sub := found.quantity - amount
 	s := that.scheme.items[index]
 	if sub >= 0 {
-		found.amount = sub
+		found.quantity = sub
 		return nil
 	}
 
 	sub = -sub
-	amount = sub / s.amount
+	amount = sub / s.quantity
 
 	err := that.sub(index-1, amount+1)
 	if err != nil {
 		return err
 	}
 
-	found.amount = s.amount - sub
+	found.quantity = s.quantity - sub
 	return nil
 }
 
@@ -198,7 +198,7 @@ func (that *Quantity) UnmarshalJSON(data []byte) error {
 func (that *Quantity) pack() []*Quant {
 	quant := make([]*Quant, 0, len(that.items))
 	for _, item := range that.items {
-		if item.amount != 0 {
+		if item.quantity != 0 {
 			quant = append(quant, item)
 		}
 	}
@@ -207,7 +207,7 @@ func (that *Quantity) pack() []*Quant {
 
 func (that *Quantity) Atoms() Unit {
 	for i := len(that.items) - 1; i >= 0; i-- {
-		if that.items[i].amount != 0 {
+		if that.items[i].quantity != 0 {
 			return that.items[i].unit
 		}
 	}
@@ -225,7 +225,7 @@ func (that *Quantity) IsZero() bool {
 	}
 
 	for _, item := range that.items {
-		if item.amount != 0 {
+		if item.quantity != 0 {
 			return false
 		}
 	}
@@ -299,6 +299,6 @@ func (that *Quantity) Reset() {
 	}
 
 	for _, item := range that.items {
-		item.amount = 0
+		item.quantity = 0
 	}
 }

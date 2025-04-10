@@ -8,32 +8,32 @@ import (
 type Unit string
 
 type quant struct {
-	Amount int  `json:"amount" yaml:"amount"`
-	Unit   Unit `json:"unit" yaml:"unit"`
+	Quantity int  `json:"quantity" yaml:"quantity"`
+	Unit     Unit `json:"unit" yaml:"unit"`
 }
 
 type Quant struct {
-	amount int  // Количество
-	unit   Unit // Единица измерения
+	quantity int  // Количество
+	unit     Unit // Единица измерения
 }
 
 func (that *Quant) Unit() Unit {
 	return that.unit
 }
 
-func (that *Quant) Amount() int {
-	return that.amount
+func (that *Quant) Quantity() int {
+	return that.quantity
 }
 
 func (that *Quant) String() string {
 	if that == nil {
 		return ""
 	}
-	return fmt.Sprintf("%d*%s", that.amount, that.unit)
+	return fmt.Sprintf("%d*%s", that.quantity, that.unit)
 }
 
 func (that *Quant) IsZero() bool {
-	return that == nil || that.amount == 0
+	return that == nil || that.quantity == 0
 }
 
 func (that *Quant) IsEqual(other *Quant) bool {
@@ -43,7 +43,7 @@ func (that *Quant) IsEqual(other *Quant) bool {
 	if that == nil || other == nil {
 		return false
 	}
-	return that.unit == other.unit && that.amount == other.amount
+	return that.unit == other.unit && that.quantity == other.quantity
 }
 
 func (that *Quant) IsLess(other *Quant) bool {
@@ -53,7 +53,7 @@ func (that *Quant) IsLess(other *Quant) bool {
 	if that == nil || other == nil {
 		return true
 	}
-	return that.unit == other.unit && that.amount < other.amount
+	return that.unit == other.unit && that.quantity < other.quantity
 }
 
 func (that *Quant) IsGreater(other *Quant) bool {
@@ -63,7 +63,7 @@ func (that *Quant) IsGreater(other *Quant) bool {
 	if that == nil || other == nil {
 		return true
 	}
-	return that.unit == other.unit && that.amount > other.amount
+	return that.unit == other.unit && that.quantity > other.quantity
 }
 
 func (that *Quant) MarshalJSON() ([]byte, error) {
@@ -71,7 +71,7 @@ func (that *Quant) MarshalJSON() ([]byte, error) {
 		return []byte("null"), nil
 	}
 
-	return json.Marshal(quant{Amount: that.amount, Unit: that.unit})
+	return json.Marshal(quant{Quantity: that.quantity, Unit: that.unit})
 }
 
 func (that *Quant) UnmarshalJSON(data []byte) error {
@@ -84,12 +84,12 @@ func (that *Quant) UnmarshalJSON(data []byte) error {
 		return err
 	}
 
-	that.amount = q.Amount
+	that.quantity = q.Quantity
 	that.unit = q.Unit
 
 	return nil
 }
 
 func NewQuant(amount int, unit Unit) *Quant {
-	return &Quant{amount: amount, unit: unit}
+	return &Quant{quantity: amount, unit: unit}
 }
