@@ -145,6 +145,10 @@ func BETWEEN(val, src, dst Expression) *BoolExpr {
 	}
 }
 
+func NULL() *Expr {
+	return &Expr{code: "NULL"}
+}
+
 func ISNULL(expr Expression) *BoolExpr {
 	return evalBoolSuffix("IS NULL", expr)
 }
