@@ -99,18 +99,18 @@ func (that *Quantity) Add(q *Quant) error {
 	return that.add(index, q.quantity, q.unit)
 }
 
-func (that *Quantity) add(index int, amount int, unit Unit) error {
+func (that *Quantity) add(index int, quantity int, unit Unit) error {
 	for index >= 0 {
 		found := that.items[index]
 		if index == 0 {
-			found.quantity += amount
+			found.quantity += quantity
 			return nil
 		}
 
-		sum := found.quantity + amount
+		sum := found.quantity + quantity
 		s := that.scheme.items[index]
 		found.quantity = sum % s.quantity
-		amount = sum / s.quantity
+		quantity = sum / s.quantity
 		if sum == 0 {
 			return nil
 		}
@@ -133,21 +133,21 @@ func (that *Quantity) Sub(q *Quant) error {
 	return that.sub(index, q.quantity)
 }
 
-func (that *Quantity) sub(index int, amount int) error {
+func (that *Quantity) sub(index int, quantity int) error {
 	if index < 0 {
 		return nil
 	}
 
 	found := that.items[index]
 	if index == 0 {
-		if found.quantity < amount {
+		if found.quantity < quantity {
 			return fmt.Errorf("not enough quantity to subtract")
 		}
-		found.quantity -= amount
+		found.quantity -= quantity
 		return nil
 	}
 
-	sub := found.quantity - amount
+	sub := found.quantity - quantity
 	s := that.scheme.items[index]
 	if sub >= 0 {
 		found.quantity = sub
@@ -155,9 +155,9 @@ func (that *Quantity) sub(index int, amount int) error {
 	}
 
 	sub = -sub
-	amount = sub / s.quantity
+	quantity = sub / s.quantity
 
-	err := that.sub(index-1, amount+1)
+	err := that.sub(index-1, quantity+1)
 	if err != nil {
 		return err
 	}

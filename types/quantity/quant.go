@@ -90,6 +90,6 @@ func (that *Quant) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func NewQuant(amount int, unit Unit) *Quant {
-	return &Quant{quantity: amount, unit: unit}
+func NewQuant(quantity int, unit Unit) *Quant {
+	return &Quant{quantity: quantity, unit: unit}
 }
