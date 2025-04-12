@@ -74,3 +74,17 @@ func (that *Bag[T]) FindAll(criteria func(T) bool) []T {
 	}
 	return items
 }
+
+func (that *Bag[T]) FirstOrDefault(defVal T) T {
+	if len(that.items) == 0 {
+		return defVal
+	}
+	return that.items[0]
+}
+
+func (that *Bag[T]) LastOrDefault(defVal T) T {
+	if len(that.items) == 0 {
+		return defVal
+	}
+	return that.items[len(that.items)-1]
+}
