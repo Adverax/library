@@ -1,14 +1,14 @@
 package bags
 
-type Items[T comparable] struct {
+type Bag[T comparable] struct {
 	items []T
 }
 
-func New[T comparable]() *Items[T] {
-	return &Items[T]{}
+func New[T comparable]() *Bag[T] {
+	return &Bag[T]{}
 }
 
-func (that *Items[T]) Items(yield func(i int, item T) bool) {
+func (that *Bag[T]) Items(yield func(i int, item T) bool) {
 	for i, item := range that.items {
 		if yield(i, item) {
 			break
@@ -16,15 +16,15 @@ func (that *Items[T]) Items(yield func(i int, item T) bool) {
 	}
 }
 
-func (that *Items[T]) Count() int {
+func (that *Bag[T]) Count() int {
 	return len(that.items)
 }
 
-func (that *Items[T]) Clear() {
+func (that *Bag[T]) Clear() {
 	that.items = nil
 }
 
-func (that *Items[T]) Add(item T) bool {
+func (that *Bag[T]) Add(item T) bool {
 	index := that.IndexOf(item)
 	if index != -1 {
 		return false
@@ -33,7 +33,7 @@ func (that *Items[T]) Add(item T) bool {
 	return true
 }
 
-func (that *Items[T]) Remove(item T) bool {
+func (that *Bag[T]) Remove(item T) bool {
 	index := that.IndexOf(item)
 	if index == -1 {
 		return false
@@ -43,7 +43,7 @@ func (that *Items[T]) Remove(item T) bool {
 	return true
 }
 
-func (that *Items[T]) IndexOf(item T) int {
+func (that *Bag[T]) IndexOf(item T) int {
 	for i, it := range that.items {
 		if it == item {
 			return i
@@ -52,6 +52,6 @@ func (that *Items[T]) IndexOf(item T) int {
 	return -1
 }
 
-func (that *Items[T]) Contains(item T) bool {
+func (that *Bag[T]) Contains(item T) bool {
 	return that.IndexOf(item) != -1
 }
