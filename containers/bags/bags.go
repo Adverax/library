@@ -55,3 +55,22 @@ func (that *Bag[T]) IndexOf(item T) int {
 func (that *Bag[T]) Contains(item T) bool {
 	return that.IndexOf(item) != -1
 }
+
+func (that *Bag[T]) Find(criteria func(T) bool) (res T) {
+	for _, item := range that.items {
+		if criteria(item) {
+			return item
+		}
+	}
+	return
+}
+
+func (that *Bag[T]) FindAll(criteria func(T) bool) []T {
+	var items []T
+	for _, item := range that.items {
+		if criteria(item) {
+			items = append(items, item)
+		}
+	}
+	return items
+}
