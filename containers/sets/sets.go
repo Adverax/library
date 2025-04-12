@@ -1,4 +1,4 @@
-package generic
+package sets
 
 import (
 	"github.com/adverax/library/containers/lists"
