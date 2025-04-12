@@ -38,7 +38,7 @@ func (that List[T]) Clone() List[T] {
 	return res
 }
 
-// Check for include item
+// Contains - check for include item
 func (that List[T]) Contains(item T) bool {
 	l := len(that)
 	if l == 0 {
@@ -53,7 +53,7 @@ func (that List[T]) Contains(item T) bool {
 	return that[i] == item
 }
 
-// Append id to the list
+// Include id to the list
 func (that *List[T]) Include(item T) {
 	l := len(*that)
 	if l == 0 {
@@ -76,7 +76,7 @@ func (that *List[T]) Include(item T) {
 	(*that)[i] = item
 }
 
-// Remove id from the list
+// Exclude id from the list
 func (that *List[T]) Exclude(item T) {
 	l := len(*that)
 	if l == 0 {
@@ -100,7 +100,7 @@ func (that *List[T]) Exclude(item T) {
 	*that = append((*that)[:i], (*that)[i+1:]...)
 }
 
-// Merge two lists
+// Add - merge two lists
 func (that List[T]) Add(bs List[T]) List[T] {
 	la := len(that)
 	lb := len(bs)
@@ -138,7 +138,7 @@ func (that List[T]) Add(bs List[T]) List[T] {
 	return c
 }
 
-// Subtract list b from list a
+// Sub - subtract list b from list a
 func (that List[T]) Sub(bs List[T]) List[T] {
 	la := len(that)
 	lb := len(bs)
