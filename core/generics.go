@@ -101,3 +101,11 @@ func IsNil(v interface{}) bool {
 func IsZeroVal(x interface{}) bool {
 	return x == nil || reflect.DeepEqual(x, reflect.Zero(reflect.TypeOf(x)).Interface())
 }
+
+// ValueByRef dereference a pointer to a value
+func ValueByRef[T any](val *T) (res T) {
+	if val == nil {
+		return res
+	}
+	return *val
+}

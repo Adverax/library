@@ -9,6 +9,14 @@ type Scheme struct {
 	items []*Quant
 }
 
+func (that *Scheme) Assign(other *Scheme) {
+	that.items = make([]*Quant, len(other.items))
+
+	for i, item := range other.items {
+		that.items[i] = &Quant{unit: item.unit, quantity: item.quantity}
+	}
+}
+
 func (that *Scheme) String() string {
 	if that.items == nil {
 		return ""
