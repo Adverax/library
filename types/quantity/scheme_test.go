@@ -7,21 +7,21 @@ import (
 )
 
 func TestScheme_Parse(t *testing.T) {
-	raw := QuantString(`box , 10*blisters ,100*units`)
+	raw := SchemeString(`blister::box , 10*blister ,100*unit`)
 	scheme, err := ParseScheme(raw)
 	require.NoError(t, err)
 	res := scheme.String()
-	require.Equal(t, `1*box,10*blisters,100*units`, res)
+	require.Equal(t, `blister::1*box,10*blister,100*unit`, res)
 }
 
 func TestScheme_MarshalJSON(t *testing.T) {
-	raw := QuantString(`box , 10*blisters ,100*units`)
+	raw := SchemeString(`blister::box , 10*blister ,100*unit`)
 	scheme, err := ParseScheme(raw)
 	require.NoError(t, err)
 	data, err := scheme.MarshalJSON()
 	require.NoError(t, err)
 
-	expected := `[{"quantity":1,"unit":"box"},{"quantity":10,"unit":"blisters"},{"quantity":100,"unit":"units"}]`
+	expected := `{"primary":"blister","items":[{"quantity":1,"unit":"box"},{"quantity":10,"unit":"blister"},{"quantity":100,"unit":"unit"}]}`
 	require.JSONEq(t, expected, string(data))
 	var scheme2 Scheme
 	err = scheme2.UnmarshalJSON(data)
@@ -54,7 +54,7 @@ func TestScheme_Decode(t *testing.T) {
 		},
 	}
 
-	raw := QuantString(`box , 10 * blister ,100 * unit`)
+	raw := SchemeString(`box , 10 * blister ,100 * unit`)
 	scheme, err := ParseScheme(raw)
 	require.NoError(t, err)
 
@@ -99,7 +99,7 @@ func TestScheme_Encode(t *testing.T) {
 		},
 	}
 
-	raw := QuantString(`box , 10 * blister ,100 * unit`)
+	raw := SchemeString(`box , 10 * blister ,100 * unit`)
 	scheme, err := ParseScheme(raw)
 	require.NoError(t, err)
 
@@ -137,7 +137,7 @@ func TestScheme_Convert(t *testing.T) {
 		},
 	}
 
-	raw := QuantString(`box , 10 * blister ,100 * unit`)
+	raw := SchemeString(`box , 10 * blister ,100 * unit`)
 	scheme, err := ParseScheme(raw)
 	require.NoError(t, err)
 	for _, test := range tests {

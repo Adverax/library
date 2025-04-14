@@ -3,13 +3,19 @@ package quantity
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
+	"strings"
 )
 
+type SchemeString string // SchemeString - строка, представляющая схему в виде "[primary unit::]единица,количество*единица,..."
+
 type Scheme struct {
-	items []*Quant
+	items   []*Quant
+	primary Unit
 }
 
 func (that *Scheme) Assign(other *Scheme) {
+	that.primary = other.primary
 	that.items = make([]*Quant, len(other.items))
 
 	for i, item := range other.items {
@@ -23,6 +29,9 @@ func (that *Scheme) String() string {
 	}
 
 	var str string
+	if that.primary != "" {
+		str += string(that.primary) + "::"
+	}
 	for _, item := range that.items {
 		str += item.String() + ","
 	}
@@ -120,7 +129,12 @@ func (that *Scheme) normalize(quant []*Quant) ([]*Quant, error) {
 }
 
 func (that *Scheme) MarshalJSON() ([]byte, error) {
-	return json.Marshal(that.items)
+	type Data struct {
+		Primary Unit     `json:"primary,omitempty" yaml:"primary,omitempty"`
+		Items   []*Quant `json:"items" yaml:"items"`
+	}
+
+	return json.Marshal(Data{Primary: that.primary, Items: that.items})
 }
 
 func (that *Scheme) UnmarshalJSON(data []byte) error {
@@ -128,12 +142,17 @@ func (that *Scheme) UnmarshalJSON(data []byte) error {
 		return errors.New("scheme is nil")
 	}
 
-	var items []*Quant
-	if err := json.Unmarshal(data, &items); err != nil {
+	var source struct {
+		Primary Unit     `json:"primary,omitempty" yaml:"primary,omitempty"`
+		Items   []*Quant `json:"items" yaml:"items"`
+	}
+
+	if err := json.Unmarshal(data, &source); err != nil {
 		return err
 	}
 
-	that.items = items
+	that.primary = source.Primary
+	that.items = source.Items
 	return nil
 }
 
@@ -148,6 +167,10 @@ func (that *Scheme) ParseQuantity(raw QuantString) (*Quantity, error) {
 		scheme: that,
 		items:  norm,
 	}, nil
+}
+
+func (that *Scheme) Primary() Unit {
+	return that.primary
 }
 
 func (that *Scheme) Atoms() Unit {
@@ -219,17 +242,43 @@ func indexOf(quant []*Quant, unit Unit) int {
 }
 
 // ParseScheme создает схему из строки с единицами измерения.
-func ParseScheme(raw QuantString) (*Scheme, error) {
-	quant := parseQuantString(raw)
+func ParseScheme(raw SchemeString) (*Scheme, error) {
+	primary, quantString := splitSchemeString(raw)
+
+	quant := parseQuantString(quantString)
 	if len(quant) == 0 {
 		return nil, errors.New("empty scheme")
 	}
 
 	quant[0].quantity = 1
-	return &Scheme{items: quant}, nil
+	s := &Scheme{items: quant, primary: primary}
+	if primary == "" {
+		s.primary = s.Atoms()
+	} else {
+		index := s.indexOf(primary)
+		if index == -1 {
+			return nil, fmt.Errorf("primary unit %s not found in scheme", primary)
+		}
+	}
+
+	return s, nil
 }
 
 // NewScheme создает схему из массива единиц измерения.
 func NewScheme(quant ...*Quant) *Scheme {
 	return &Scheme{items: quant}
+}
+
+func splitSchemeString(raw SchemeString) (primary Unit, quantString QuantString) {
+	s := strings.TrimSpace(string(raw))
+	if len(s) == 0 {
+		return "", ""
+	}
+
+	parts := strings.SplitN(s, "::", 2)
+	if len(parts) == 1 {
+		return "", QuantString(parts[0])
+	}
+
+	return Unit(parts[0]), QuantString(parts[1])
 }
