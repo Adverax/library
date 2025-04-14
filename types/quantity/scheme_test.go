@@ -119,7 +119,7 @@ func TestScheme_Convert(t *testing.T) {
 		name   string
 		src    Unit
 		dst    Unit
-		result float64
+		result string
 	}
 
 	tests := []Test{
@@ -127,13 +127,13 @@ func TestScheme_Convert(t *testing.T) {
 			name:   "Convert to large unit",
 			src:    "unit",
 			dst:    "box",
-			result: 1000,
+			result: "0.001",
 		},
 		{
 			name:   "Convert to small unit",
 			src:    "box",
 			dst:    "unit",
-			result: 0.001,
+			result: "1000",
 		},
 	}
 
@@ -144,7 +144,7 @@ func TestScheme_Convert(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			result, err := scheme.Convert(test.src, test.dst)
 			require.NoError(t, err)
-			assert.Equal(t, test.result, result)
+			assert.Equal(t, test.result, result.String())
 		})
 	}
 }

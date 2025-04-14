@@ -17,6 +17,14 @@ type Quant struct {
 	unit     Unit // Единица измерения
 }
 
+func (that *Quant) Clone() *Quant {
+	if that == nil {
+		return nil
+	}
+
+	return &Quant{quantity: that.quantity, unit: that.unit}
+}
+
 func (that *Quant) Unit() Unit {
 	return that.unit
 }

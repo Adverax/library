@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/shopspring/decimal"
 	"strings"
 )
 
@@ -28,10 +29,7 @@ func (that *Scheme) String() string {
 		return ""
 	}
 
-	var str string
-	if that.primary != "" {
-		str += string(that.primary) + "::"
-	}
+	str := string(that.Primary()) + "::"
 	for _, item := range that.items {
 		str += item.String() + ","
 	}
@@ -102,7 +100,7 @@ func (that *Scheme) Encode(quant *Quantity, unit Unit) (*Quant, error) {
 		return nil, errors.New("unit not found in scheme")
 	}
 
-	for i := 0; i < index; i++ {
+	for i := index + 1; i < len(that.items); i++ {
 		if quant.items[i].quantity != 0 {
 			return nil, fmt.Errorf("Can't encode to unit: %s: unit %s is not zero", unit, quant.items[i].unit)
 		}
@@ -180,6 +178,10 @@ func (that *Scheme) ParseQuantity(raw QuantString) (*Quantity, error) {
 }
 
 func (that *Scheme) Primary() Unit {
+	if that.primary == "" {
+		return that.items[0].unit
+	}
+
 	return that.primary
 }
 
@@ -212,19 +214,19 @@ func (that *Scheme) New() *Quantity {
 }
 
 // Convert возвращает коэффициент преобразования между двумя единицами измерения.
-func (that *Scheme) Convert(src, dst Unit) (float64, error) {
+func (that *Scheme) Convert(src, dst Unit) (res decimal.Decimal, err error) {
 	if src == dst {
-		return 1, nil
+		return decimal.NewFromInt(1), nil
 	}
 
 	index1 := that.indexOf(src)
 	if index1 == -1 {
-		return 0, errors.New("unit not found in scheme")
+		return res, errors.New("unit not found in scheme")
 	}
 
 	index2 := that.indexOf(dst)
 	if index2 == -1 {
-		return 0, errors.New("unit not found in scheme")
+		return res, errors.New("unit not found in scheme")
 	}
 
 	if index1 > index2 {
@@ -232,14 +234,14 @@ func (that *Scheme) Convert(src, dst Unit) (float64, error) {
 		for i := index2; i <= index1; i++ {
 			scale *= that.items[i].quantity
 		}
-		return float64(scale), nil
+		return decimal.NewFromInt(1).Div(decimal.NewFromInt(int64(scale))), nil
 	}
 
 	scale := 1
 	for i := index1; i <= index2; i++ {
 		scale *= that.items[i].quantity
 	}
-	return 1 / float64(scale), nil
+	return decimal.NewFromInt(int64(scale)), nil
 }
 
 func indexOf(quant []*Quant, unit Unit) int {
@@ -264,7 +266,7 @@ func ParseScheme(raw SchemeString) (*Scheme, error) {
 	quant[0].quantity = 1
 	s := &Scheme{items: quant, primary: primary}
 	if primary == "" {
-		s.primary = s.Atoms()
+		s.primary = s.items[0].unit
 	} else {
 		index := s.indexOf(primary)
 		if index == -1 {

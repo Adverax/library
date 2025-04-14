@@ -122,3 +122,25 @@ func TestQuantity_MarshalJSON(t *testing.T) {
 		})
 	}
 }
+
+func TestQuantity_Decimal2(t *testing.T) {
+	scheme, err := ParseScheme(`box , 10 * blister ,100 * unit`)
+	require.NoError(t, err)
+	quant, err := scheme.ParseQuantity(`1*box,9*blister,90*unit`)
+	require.NoError(t, err)
+	d, err := quant.Decimal()
+	require.NoError(t, err)
+	val := d.String()
+	assert.Equal(t, "1.99", val)
+}
+
+func TestQuantity_Decimal(t *testing.T) {
+	scheme, err := ParseScheme(`box , 3 * blister`)
+	require.NoError(t, err)
+	quant, err := scheme.ParseQuantity(`1*blister`)
+	require.NoError(t, err)
+	d, err := quant.Decimal()
+	require.NoError(t, err)
+	val := d.String()
+	assert.Equal(t, "1.99", val)
+}

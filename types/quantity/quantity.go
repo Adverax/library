@@ -3,6 +3,7 @@ package quantity
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/shopspring/decimal"
 )
 
 type QuantString string // QuantString - строка, представляющая количество в виде "число*единица,число*единица,..."
@@ -301,4 +302,41 @@ func (that *Quantity) Reset() {
 	for _, item := range that.items {
 		item.quantity = 0
 	}
+}
+
+func (that *Quantity) Clone() *Quantity {
+	if that == nil {
+		return nil
+	}
+
+	res := &Quantity{
+		scheme: that.scheme,
+		items:  make([]*Quant, len(that.items)),
+	}
+
+	for i, item := range that.items {
+		res.items[i] = item.Clone()
+	}
+
+	return res
+}
+
+func (that *Quantity) Decimal() (res decimal.Decimal, err error) {
+	if that == nil || that.items == nil {
+		return
+	}
+
+	unit := that.scheme.Primary()
+	for _, item := range that.items {
+		if item.quantity == 0 {
+			continue
+		}
+		ratio, err := that.scheme.Convert(item.unit, unit)
+		if err != nil {
+			return res, nil
+		}
+		res = res.Add(ratio.Mul(decimal.NewFromInt(int64(item.quantity))))
+	}
+
+	return
 }
