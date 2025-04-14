@@ -88,6 +88,10 @@ func (that *Scheme) Decode(quant *Quant) (*Quantity, error) {
 	return &Quantity{scheme: that, items: result}, nil
 }
 
+// Encode кодирует количество в указанную единицу измерения.
+// unit - единица измерения, в которую нужно закодировать количество.
+// Возвращает количество указанных единиц измерения.
+// Терпит неудачу, если количество в меньших единицах измерения не равно нулю (дробное преобразование невозможно).
 func (that *Scheme) Encode(quant *Quantity, unit Unit) (*Quant, error) {
 	if that != quant.scheme {
 		return nil, errors.New("scheme mismatch")
@@ -96,6 +100,12 @@ func (that *Scheme) Encode(quant *Quantity, unit Unit) (*Quant, error) {
 	index := that.indexOf(unit)
 	if index == -1 {
 		return nil, errors.New("unit not found in scheme")
+	}
+
+	for i := 0; i < index; i++ {
+		if quant.items[i].quantity != 0 {
+			return nil, fmt.Errorf("Can't encode to unit: %s: unit %s is not zero", unit, quant.items[i].unit)
+		}
 	}
 
 	scale := 1
@@ -201,6 +211,7 @@ func (that *Scheme) New() *Quantity {
 	}
 }
 
+// Convert возвращает коэффициент преобразования между двумя единицами измерения.
 func (that *Scheme) Convert(src, dst Unit) (float64, error) {
 	if src == dst {
 		return 1, nil
