@@ -340,3 +340,24 @@ func (that *Quantity) Decimal() (res decimal.Decimal, err error) {
 
 	return
 }
+
+func (that *Quantity) Normalize() {
+	if that.scheme == nil {
+		return
+	}
+
+	for i := len(that.items) - 1; i >= 0; i-- {
+		item := that.items[i]
+		if item.quantity == 0 {
+			continue
+		}
+		if i == 0 {
+			break
+		}
+		s := that.scheme.items[i]
+		if item.quantity >= s.quantity {
+			that.add(i-1, item.quantity/s.quantity, item.unit)
+			item.quantity = item.quantity % s.quantity
+		}
+	}
+}

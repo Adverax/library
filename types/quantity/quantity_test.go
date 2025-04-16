@@ -144,3 +144,12 @@ func TestQuantity_Decimal(t *testing.T) {
 	val := d.String()
 	assert.Equal(t, "1.99", val)
 }
+
+func TestQuantity_Normalize(t *testing.T) {
+	scheme, err := ParseScheme(`box , 3 * blister`)
+	require.NoError(t, err)
+	quant, err := scheme.ParseQuantity(`100*blister`)
+	require.NoError(t, err)
+	quant.Normalize()
+	assert.Equal(t, "33*box,1*blister", quant.String())
+}
