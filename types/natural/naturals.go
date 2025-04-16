@@ -5,18 +5,18 @@ import (
 	"math"
 )
 
-type Value struct {
+type Natural struct {
 	Num int64
 	Div int64
 }
 
 // Get literal representation of natural fraction
-func (a Value) String() string {
+func (a Natural) String() string {
 	return fmt.Sprintf("%d/%d", a.Num, a.Div)
 }
 
 // Int representation of natural fraction
-func (a Value) Int() int64 {
+func (a Natural) Int() int64 {
 	if a.Div == 0 {
 		return 0
 	}
@@ -24,7 +24,7 @@ func (a Value) Int() int64 {
 }
 
 // Float representation of natural fraction
-func (a Value) Float() float64 {
+func (a Natural) Float() float64 {
 	if a.Div == 0 {
 		return 0
 	}
@@ -32,12 +32,12 @@ func (a Value) Float() float64 {
 }
 
 // IsZero checks if natural fraction is zero
-func (a Value) IsZero() bool {
+func (a Natural) IsZero() bool {
 	return a.Num <= 0 || a.Div == 0
 }
 
 // IsEqual checks if a is equal to b
-func (a Value) IsEqual(b Value) bool {
+func (a Natural) IsEqual(b Natural) bool {
 	if a.Div == 0 && b.Div == 0 {
 		return a.Num == b.Num
 	}
@@ -46,7 +46,7 @@ func (a Value) IsEqual(b Value) bool {
 }
 
 // IsLessThan checks if a is less than b
-func (a Value) IsLessThan(b Value) bool {
+func (a Natural) IsLessThan(b Natural) bool {
 	if a.Div == 0 && b.Div == 0 {
 		return a.Num < b.Num
 	}
@@ -55,7 +55,7 @@ func (a Value) IsLessThan(b Value) bool {
 }
 
 // IsGreaterThan checks if a is greater than b
-func (a Value) IsGreaterThan(b Value) bool {
+func (a Natural) IsGreaterThan(b Natural) bool {
 	if a.Div == 0 && b.Div == 0 {
 		return a.Num > b.Num
 	}
@@ -63,39 +63,39 @@ func (a Value) IsGreaterThan(b Value) bool {
 	return a.Num*ka > b.Num*kb
 }
 
-// LessOrEqualThan checks if a is less or equal to b
-func (a Value) IsLessOrEqualThan(b Value) bool {
+// IsLessOrEqualThan checks if a is less or equal to b
+func (a Natural) IsLessOrEqualThan(b Natural) bool {
 	return !a.IsGreaterThan(b)
 }
 
-// GreaterOrEqualThan checks if a is greater or equal to b
-func (a Value) IsGreaterOrEqualThan(b Value) bool {
+// IsGreaterOrEqualThan checks if a is greater or equal to b
+func (a Natural) IsGreaterOrEqualThan(b Natural) bool {
 	return !a.IsLessThan(b)
 }
 
 // IsNotEqual checks if a is not equal to b
-func (a Value) IsNotEqual(b Value) bool {
+func (a Natural) IsNotEqual(b Natural) bool {
 	return !a.IsEqual(b)
 }
 
 // Negate returns negative natural fraction
-func (a Value) Negate() Value {
-	return Value{
+func (a Natural) Negate() Natural {
+	return Natural{
 		Num: -a.Num,
 		Div: a.Div,
 	}
 }
 
 // Abs returns absolute value of natural fraction
-func (a Value) Abs() Value {
-	return Value{
+func (a Natural) Abs() Natural {
+	return Natural{
 		Num: abs(a.Num),
 		Div: abs(a.Div),
 	}
 }
 
 // Sign returns sign of natural fraction
-func (a *Value) Sign() int64 {
+func (a Natural) Sign() int64 {
 	if a.Num < 0 {
 		if a.Div < 0 {
 			return 1
@@ -111,45 +111,45 @@ func (a *Value) Sign() int64 {
 }
 
 // Scale natural fraction
-func (a Value) Scale(scale int64) Value {
-	return Value{
+func (a Natural) Scale(scale int64) Natural {
+	return Natural{
 		Num: a.Num * scale,
 		Div: a.Div,
 	}
 }
 
 // Add natural fractions
-func (a Value) Add(b Value) Value {
+func (a Natural) Add(b Natural) Natural {
 	if a.Div == 0 && b.Div == 0 {
-		return Value{Num: a.Num + b.Num}
+		return Natural{Num: a.Num + b.Num}
 	}
 	div, ka, kb := kab(a.Div, b.Div)
-	return Value{
+	return Natural{
 		Num: a.Num*ka + b.Num*kb,
 		Div: div,
 	}
 }
 
 // Subtract natural fractions
-func (a Value) Subtract(b Value) Value {
+func (a Natural) Subtract(b Natural) Natural {
 	if a.Div == 0 && b.Div == 0 {
-		return Value{Num: a.Num - b.Num, Div: 1}
+		return Natural{Num: a.Num - b.Num, Div: 1}
 	}
 	div, ka, kb := kab(a.Div, b.Div)
-	return Value{
+	return Natural{
 		Num: a.Num*ka - b.Num*kb,
 		Div: div,
 	}
 }
 
-// Multiply natural fractions
-func (a Value) Multiple(b Value) Value {
+// Multiple natural fractions
+func (a Natural) Multiple(b Natural) Natural {
 	if a.Div == 0 && b.Div == 0 {
-		return Value{Num: a.Num * b.Num}
+		return Natural{Num: a.Num * b.Num}
 	}
 	ad := coalesce(a.Div, 1)
 	bd := coalesce(b.Div, 1)
-	res := Value{
+	res := Natural{
 		Num: a.Num * b.Num,
 		Div: ad * bd,
 	}
@@ -157,24 +157,24 @@ func (a Value) Multiple(b Value) Value {
 }
 
 // Divide natural fractions
-func (a Value) Divide(b Value) Value {
+func (a Natural) Divide(b Natural) Natural {
 	if a.Div == 0 && b.Div == 0 {
-		return Value{Num: a.Num, Div: b.Num}
+		return Natural{Num: a.Num, Div: b.Num}
 	}
 	ad := coalesce(a.Div, 1)
 	bd := coalesce(b.Div, 1)
-	res := Value{
+	res := Natural{
 		Num: a.Num * bd,
 		Div: b.Num * ad,
 	}
 	return res.Simplify()
 }
 
-// Привести число b к знаменателю div
-func (a Value) Divisor(div int64) (Value, bool) {
+// Divisor - Привести число b к знаменателю div
+func (a Natural) Divisor(div int64) (Natural, bool) {
 	aa := a.Simplify()
 	if aa.Div == 0 && div == 0 {
-		return Value{Num: aa.Num, Div: 1}, true
+		return Natural{Num: aa.Num, Div: 1}, true
 	}
 	ad := coalesce(aa.Div, 1)
 	div = coalesce(div, 1)
@@ -188,43 +188,43 @@ func (a Value) Divisor(div int64) (Value, bool) {
 	if div2 != ad && div2 != div {
 		return a, false
 	}
-	return Value{
+	return Natural{
 		Num: aa.Num * div / ad,
 		Div: div,
 	}, true
 }
 
 // Simplify natural fraction
-func (a Value) Simplify() Value {
+func (a Natural) Simplify() Natural {
 	if a.Div == 0 {
 		return Zero
 	}
 	div := gcd(a.Num, a.Div)
-	return Value{
+	return Natural{
 		Num: a.Sign() * abs(a.Num) / div,
 		Div: abs(a.Div) / div,
 	}
 }
 
 // Truncate return truncated natural value without fractional part
-func (a Value) Truncate() Value {
+func (a Natural) Truncate() Natural {
 	if a.Div == 0 {
 		return a
 	}
 
-	return Value{
+	return Natural{
 		Num: (a.Num / a.Div) * a.Div,
 		Div: a.Div,
 	}
 }
 
 // Fraction return fractional part of natural value
-func (a Value) Fraction() Value {
+func (a Natural) Fraction() Natural {
 	if a.Div == 0 {
 		return a
 	}
 
-	return Value{
+	return Natural{
 		Num: a.Num % a.Div,
 		Div: a.Div,
 	}
@@ -280,31 +280,31 @@ func gcd(a, b int) int {
 */
 
 // Преобразование вещественного числа к знаменателю hasDiv
-func NewFromFloatWithDivisor(want float64, hasDiv int64) Value {
+func NewFromFloatWithDivisor(want float64, hasDiv int64) Natural {
 	num := int64(math.Round(want * float64(hasDiv)))
-	return Value{
+	return Natural{
 		Num: num,
 		Div: hasDiv,
 	}
 }
 
 // Преобразование числа в натуральную дробь с указанной точностью
-func NewFromFloat(num float64, epsilon float64) Value {
+func NewFromFloat(num float64, epsilon float64) Natural {
 	if num < 0 {
 		return newFromFloat(math.Abs(num), epsilon).Negate()
 	}
 	intval := int64(math.Floor(num))
 	res := newFromFloat(num-float64(intval), epsilon)
-	return res.Add(Value{intval * res.Div, res.Div})
+	return res.Add(Natural{intval * res.Div, res.Div})
 }
 
 // https://prog-cpp.ru/fraction/
-func newFromFloat(num float64, epsilon float64) Value {
+func newFromFloat(num float64, epsilon float64) Natural {
 	var a int64 = 1
 	var b int64 = 1
 
 	if num < epsilon {
-		return Value{0, 1}
+		return Natural{0, 1}
 	}
 
 	// Поиск начального приближения
@@ -318,13 +318,13 @@ func newFromFloat(num float64, epsilon float64) Value {
 	}
 
 	if (num - c) < epsilon {
-		return Value{Num: a, Div: b}
+		return Natural{Num: a, Div: b}
 	}
 
 	b--
 	c = float64(a) / float64(b)
 	if (num - c) > -epsilon {
-		return Value{Num: a, Div: b}
+		return Natural{Num: a, Div: b}
 	}
 
 	// Уточнение
@@ -340,18 +340,18 @@ func newFromFloat(num float64, epsilon float64) Value {
 			}
 		}
 		if (num - c) < epsilon {
-			return Value{Num: cc, Div: zz}
+			return Natural{Num: cc, Div: zz}
 		}
 
 		zz--
 		c = float64(cc) / float64(zz)
 		if (num - c) > -epsilon {
-			return Value{Num: cc, Div: zz}
+			return Natural{Num: cc, Div: zz}
 		}
 		mn++
 	}
 
-	return Value{Num: a, Div: b}
+	return Natural{Num: a, Div: b}
 }
 
-var Zero = Value{Num: 0, Div: 0}
+var Zero = Natural{Num: 0, Div: 0}
