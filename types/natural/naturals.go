@@ -288,6 +288,14 @@ func NewFromFloatWithDivisor(want float64, hasDiv int64) Natural {
 	}
 }
 
+// Преобразование числа в натуральную дробь
+func NewFromInt(num int64) Natural {
+	return Natural{
+		Num: num,
+		Div: 1,
+	}
+}
+
 // Преобразование числа в натуральную дробь с указанной точностью
 func NewFromFloat(num float64, epsilon float64) Natural {
 	if num < 0 {
