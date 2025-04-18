@@ -91,7 +91,7 @@ func (that *Scheme) Decode(quant *Quant) (*Quantity, error) {
 // Возвращает количество указанных единиц измерения.
 // Терпит неудачу, если количество в меньших единицах измерения не равно нулю (дробное преобразование невозможно).
 func (that *Scheme) Encode(quant *Quantity, unit Unit) (*Quant, error) {
-	if that != quant.scheme {
+	if !that.IsEqual(quant.scheme) {
 		return nil, errors.New("scheme mismatch")
 	}
 
@@ -211,6 +211,29 @@ func (that *Scheme) New() *Quantity {
 		scheme: that,
 		items:  items,
 	}
+}
+
+func (that *Scheme) IsEqual(other *Scheme) bool {
+	if that == nil && other == nil {
+		return true
+	}
+	if that == nil || other == nil {
+		return false
+	}
+	if len(that.items) != len(other.items) {
+		return false
+	}
+	if that.primary != other.primary {
+		return false
+	}
+
+	for i, item := range that.items {
+		if !item.IsEqual(other.items[i]) {
+			return false
+		}
+	}
+
+	return true
 }
 
 // Convert возвращает коэффициент преобразования между двумя единицами измерения.

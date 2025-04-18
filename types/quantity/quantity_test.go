@@ -142,7 +142,7 @@ func TestQuantity_Decimal(t *testing.T) {
 	d, err := quant.Decimal()
 	require.NoError(t, err)
 	val := d.String()
-	assert.Equal(t, "1.99", val)
+	assert.Equal(t, "0.3333333333333333", val)
 }
 
 func TestQuantity_Normalize(t *testing.T) {

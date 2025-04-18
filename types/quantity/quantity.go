@@ -73,7 +73,7 @@ func (that *Quantity) Sum(other *Quantity) error {
 		return nil
 	}
 
-	if other.scheme != that.scheme {
+	if !other.scheme.IsEqual(that.scheme) {
 		return fmt.Errorf("scheme mismatch: %s != %s", that.scheme, other.scheme)
 	}
 
@@ -241,7 +241,7 @@ func (that *Quantity) IsEqual(other *Quantity) bool {
 	if that == nil || other == nil {
 		return false
 	}
-	if that.scheme != other.scheme {
+	if !that.scheme.IsEqual(other.scheme) {
 		return false
 	}
 
@@ -261,7 +261,7 @@ func (that *Quantity) IsLess(other *Quantity) bool {
 	if that == nil || other == nil {
 		return true
 	}
-	if that.scheme != other.scheme {
+	if !that.scheme.IsEqual(other.scheme) {
 		return false
 	}
 
@@ -281,7 +281,7 @@ func (that *Quantity) IsGreater(other *Quantity) bool {
 	if that == nil || other == nil {
 		return true
 	}
-	if that.scheme != other.scheme {
+	if !that.scheme.IsEqual(other.scheme) {
 		return false
 	}
 
@@ -356,7 +356,7 @@ func (that *Quantity) Normalize() {
 		}
 		s := that.scheme.items[i]
 		if item.quantity >= s.quantity {
-			that.add(i-1, item.quantity/s.quantity, item.unit)
+			_ = that.add(i-1, item.quantity/s.quantity, item.unit)
 			item.quantity = item.quantity % s.quantity
 		}
 	}
