@@ -10,7 +10,7 @@ func New[T comparable]() *Bag[T] {
 
 func (that *Bag[T]) Items(yield func(i int, item T) bool) {
 	for i, item := range that.items {
-		if yield(i, item) {
+		if !yield(i, item) {
 			break
 		}
 	}
