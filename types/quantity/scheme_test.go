@@ -114,7 +114,7 @@ func TestScheme_Encode(t *testing.T) {
 	}
 }
 
-func TestScheme_Convert(t *testing.T) {
+func TestScheme_Ratio(t *testing.T) {
 	type Test struct {
 		name   string
 		src    Unit
@@ -142,7 +142,7 @@ func TestScheme_Convert(t *testing.T) {
 	require.NoError(t, err)
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			result, err := scheme.Convert(test.src, test.dst)
+			result, err := scheme.Ratio(test.src, test.dst)
 			require.NoError(t, err)
 			assert.Equal(t, test.result, result.String())
 		})

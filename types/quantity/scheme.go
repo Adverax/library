@@ -15,6 +15,7 @@ type Scheme struct {
 	primary Unit
 }
 
+// Assign copies the values from another scheme to this one.
 func (that *Scheme) Assign(other *Scheme) {
 	that.primary = other.primary
 	that.items = make([]*Quant, len(other.items))
@@ -24,6 +25,7 @@ func (that *Scheme) Assign(other *Scheme) {
 	}
 }
 
+// String returns the string representation of the scheme
 func (that *Scheme) String() string {
 	if that.items == nil {
 		return ""
@@ -56,6 +58,7 @@ func (that *Scheme) lookup(unit Unit) *Quant {
 	return that.items[index]
 }
 
+// Decode returns a Quantity object from a Quant object.
 func (that *Scheme) Decode(quant *Quant) (*Quantity, error) {
 	index := that.indexOf(quant.unit)
 	if index == -1 {
@@ -164,6 +167,7 @@ func (that *Scheme) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
+// ParseQuantity parses a quantity string into a Quantity object.
 func (that *Scheme) ParseQuantity(raw QuantString) (*Quantity, error) {
 	items := parseQuantString(raw)
 	norm, err := that.normalize(items)
@@ -176,6 +180,7 @@ func (that *Scheme) ParseQuantity(raw QuantString) (*Quantity, error) {
 	return qq, nil
 }
 
+// Primary returns the primary unit of the scheme.
 func (that *Scheme) Primary() Unit {
 	if that.primary == "" {
 		return that.items[0].unit
@@ -184,6 +189,7 @@ func (that *Scheme) Primary() Unit {
 	return that.primary
 }
 
+// Atoms returns the unit of the last item in the scheme.
 func (that *Scheme) Atoms() Unit {
 	if len(that.items) == 0 {
 		return ""
@@ -192,14 +198,17 @@ func (that *Scheme) Atoms() Unit {
 	return that.items[len(that.items)-1].unit
 }
 
+// Items returns the list of items in the scheme.
 func (that *Scheme) Items() []*Quant {
 	return that.items
 }
 
+// Zero creates a new quantity with zero value in the scheme.
 func (that *Scheme) Zero() *Quant {
 	return &Quant{quantity: 0, unit: that.Atoms()}
 }
 
+// New creates a new quantity with the same scheme as this one.
 func (that *Scheme) New() *Quantity {
 	items := make([]*Quant, len(that.items))
 	for i, item := range that.items {
@@ -212,6 +221,7 @@ func (that *Scheme) New() *Quantity {
 	}
 }
 
+// IsEqual checks if two schemes are equal.
 func (that *Scheme) IsEqual(other *Scheme) bool {
 	if that == nil && other == nil {
 		return true
@@ -235,8 +245,8 @@ func (that *Scheme) IsEqual(other *Scheme) bool {
 	return true
 }
 
-// Convert возвращает коэффициент преобразования между двумя единицами измерения.
-func (that *Scheme) Convert(src, dst Unit) (res decimal.Decimal, err error) {
+// Ratio calculates the ratio between two units in the scheme.
+func (that *Scheme) Ratio(src, dst Unit) (res decimal.Decimal, err error) {
 	if src == dst {
 		return decimal.NewFromInt(1), nil
 	}
@@ -276,7 +286,7 @@ func indexOf(quant []*Quant, unit Unit) int {
 	return -1
 }
 
-// ParseScheme создает схему из строки с единицами измерения.
+// ParseScheme parse scheme from string
 func ParseScheme(raw SchemeString) (*Scheme, error) {
 	primary, quantString := splitSchemeString(raw)
 
@@ -299,7 +309,7 @@ func ParseScheme(raw SchemeString) (*Scheme, error) {
 	return s, nil
 }
 
-// NewScheme создает схему из массива единиц измерения.
+// NewScheme creates a new scheme with the given quantities
 func NewScheme(quant ...*Quant) *Scheme {
 	return &Scheme{items: quant}
 }

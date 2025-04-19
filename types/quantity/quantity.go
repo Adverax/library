@@ -13,14 +13,17 @@ type Quantity struct {
 	items  []*Quant
 }
 
+// Scheme returns the scheme of the quantity
 func (that *Quantity) Scheme() *Scheme {
 	return that.scheme
 }
 
+// SetScheme sets the scheme of the quantity
 func (that *Quantity) SetScheme(scheme *Scheme) {
 	that.scheme = scheme
 }
 
+// String returns the string representation of the quantity
 func (that *Quantity) String() string {
 	if that == nil || that.items == nil {
 		return ""
@@ -56,6 +59,7 @@ func (that *Quantity) lookup(unit Unit) *Quant {
 	return that.items[index]
 }
 
+// Let sets the quantity of a specific unit
 func (that *Quantity) Let(quant ...*Quant) error {
 	for _, item := range quant {
 		q := that.lookup(item.unit)
@@ -68,6 +72,7 @@ func (that *Quantity) Let(quant ...*Quant) error {
 	return nil
 }
 
+// Sum adds another quantity to the current quantity
 func (that *Quantity) Sum(other *Quantity) error {
 	if other == nil {
 		return nil
@@ -87,6 +92,7 @@ func (that *Quantity) Sum(other *Quantity) error {
 	return nil
 }
 
+// Add adds a quantity to the current quantity
 func (that *Quantity) Add(q *Quant) error {
 	if q.quantity < 0 {
 		return that.Sub(&Quant{quantity: -q.quantity, unit: q.unit})
@@ -121,6 +127,7 @@ func (that *Quantity) add(index int, quantity int64, unit Unit) error {
 	return fmt.Errorf("unit %s not found in scheme", unit)
 }
 
+// Sub subtracts a quantity from the current quantity
 func (that *Quantity) Sub(q *Quant) error {
 	if q.quantity < 0 {
 		return that.Add(&Quant{quantity: -q.quantity, unit: q.unit})
@@ -167,6 +174,7 @@ func (that *Quantity) sub(index int, quantity int64) error {
 	return nil
 }
 
+// Encode encodes the quantity into atomic units
 func (that *Quantity) Encode() (*Quant, error) {
 	return that.scheme.Encode(that, that.scheme.Atoms())
 }
@@ -206,6 +214,7 @@ func (that *Quantity) pack() []*Quant {
 	return quant
 }
 
+// Atoms returns the unit of the first non-zero item in the quantity
 func (that *Quantity) Atoms() Unit {
 	for i := len(that.items) - 1; i >= 0; i-- {
 		if that.items[i].quantity != 0 {
@@ -216,10 +225,12 @@ func (that *Quantity) Atoms() Unit {
 	return ""
 }
 
+// Items returns the list of items in the quantity
 func (that *Quantity) Items() []*Quant {
 	return that.items
 }
 
+// IsZero checks if the quantity is zero
 func (that *Quantity) IsZero() bool {
 	if that == nil || that.items == nil {
 		return true
@@ -234,6 +245,7 @@ func (that *Quantity) IsZero() bool {
 	return true
 }
 
+// IsEqual checks if two quantities are equal
 func (that *Quantity) IsEqual(other *Quantity) bool {
 	if that == nil && other == nil {
 		return true
@@ -254,6 +266,7 @@ func (that *Quantity) IsEqual(other *Quantity) bool {
 	return true
 }
 
+// IsLess checks if the current quantity is less than the other quantity
 func (that *Quantity) IsLess(other *Quantity) bool {
 	if that == nil && other == nil {
 		return false
@@ -274,6 +287,7 @@ func (that *Quantity) IsLess(other *Quantity) bool {
 	return false
 }
 
+// IsGreater checks if the current quantity is greater than the other quantity
 func (that *Quantity) IsGreater(other *Quantity) bool {
 	if that == nil && other == nil {
 		return false
@@ -294,6 +308,7 @@ func (that *Quantity) IsGreater(other *Quantity) bool {
 	return false
 }
 
+// Reset resets the quantity to zero
 func (that *Quantity) Reset() {
 	if that == nil {
 		return
@@ -304,6 +319,7 @@ func (that *Quantity) Reset() {
 	}
 }
 
+// Clone creates a deep copy of the Quantity object
 func (that *Quantity) Clone() *Quantity {
 	if that == nil {
 		return nil
@@ -321,17 +337,27 @@ func (that *Quantity) Clone() *Quantity {
 	return res
 }
 
+// Decimal converts the quantity to a decimal representation
+// in the primary unit of the scheme.
 func (that *Quantity) Decimal() (res decimal.Decimal, err error) {
+	return that.DecimalEx(that.scheme.Primary())
+}
+
+// DecimalEx converts the quantity to a decimal representation
+func (that *Quantity) DecimalEx(unit Unit) (res decimal.Decimal, err error) {
 	if that == nil || that.items == nil {
 		return
 	}
 
-	unit := that.scheme.Primary()
+	if that.scheme.indexOf(unit) == -1 {
+		return res, fmt.Errorf("unit %s not found in scheme", unit)
+	}
+
 	for _, item := range that.items {
 		if item.quantity == 0 {
 			continue
 		}
-		ratio, err := that.scheme.Convert(item.unit, unit)
+		ratio, err := that.scheme.Ratio(item.unit, unit)
 		if err != nil {
 			return res, nil
 		}
@@ -341,6 +367,7 @@ func (that *Quantity) Decimal() (res decimal.Decimal, err error) {
 	return
 }
 
+// Normalize normalizes the quantity to the primary unit of the scheme
 func (that *Quantity) Normalize() {
 	if that.scheme == nil {
 		return
