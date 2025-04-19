@@ -100,7 +100,7 @@ func (that *Quantity) Add(q *Quant) error {
 	return that.add(index, q.quantity, q.unit)
 }
 
-func (that *Quantity) add(index int, quantity int, unit Unit) error {
+func (that *Quantity) add(index int, quantity int64, unit Unit) error {
 	for index >= 0 {
 		found := that.items[index]
 		if index == 0 {
@@ -134,7 +134,7 @@ func (that *Quantity) Sub(q *Quant) error {
 	return that.sub(index, q.quantity)
 }
 
-func (that *Quantity) sub(index int, quantity int) error {
+func (that *Quantity) sub(index int, quantity int64) error {
 	if index < 0 {
 		return nil
 	}
@@ -335,7 +335,7 @@ func (that *Quantity) Decimal() (res decimal.Decimal, err error) {
 		if err != nil {
 			return res, nil
 		}
-		res = res.Add(ratio.Mul(decimal.NewFromInt(int64(item.quantity))))
+		res = res.Add(ratio.Mul(decimal.NewFromInt(item.quantity)))
 	}
 
 	return

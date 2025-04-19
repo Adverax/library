@@ -8,13 +8,13 @@ import (
 type Unit string
 
 type quant struct {
-	Quantity int  `json:"quantity" yaml:"quantity"`
-	Unit     Unit `json:"unit" yaml:"unit"`
+	Quantity int64 `json:"quantity" yaml:"quantity"`
+	Unit     Unit  `json:"unit" yaml:"unit"`
 }
 
 type Quant struct {
-	quantity int  // Количество
-	unit     Unit // Единица измерения
+	quantity int64 // Количество
+	unit     Unit  // Единица измерения
 }
 
 func (that *Quant) Clone() *Quant {
@@ -29,7 +29,7 @@ func (that *Quant) Unit() Unit {
 	return that.unit
 }
 
-func (that *Quant) Quantity() int {
+func (that *Quant) Quantity() int64 {
 	return that.quantity
 }
 
@@ -98,6 +98,6 @@ func (that *Quant) UnmarshalJSON(data []byte) error {
 	return nil
 }
 
-func NewQuant(quantity int, unit Unit) *Quant {
+func NewQuant(quantity int64, unit Unit) *Quant {
 	return &Quant{quantity: quantity, unit: unit}
 }

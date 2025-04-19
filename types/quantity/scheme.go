@@ -71,7 +71,7 @@ func (that *Scheme) Decode(quant *Quant) (*Quantity, error) {
 	for i := index; i >= 0; i-- {
 		q := that.items[i]
 
-		var quantity int
+		var quantity int64
 		if i == 0 {
 			quantity = value
 		} else {
@@ -106,8 +106,8 @@ func (that *Scheme) Encode(quant *Quantity, unit Unit) (*Quant, error) {
 		}
 	}
 
-	scale := 1
-	var quantity int
+	scale := int64(1)
+	var quantity int64
 	for i := index; i >= 0; i-- {
 		quantity += scale * quant.items[i].quantity
 		scale *= that.items[i].quantity
@@ -252,18 +252,18 @@ func (that *Scheme) Convert(src, dst Unit) (res decimal.Decimal, err error) {
 	}
 
 	if index1 > index2 {
-		scale := 1
+		scale := int64(1)
 		for i := index2; i <= index1; i++ {
 			scale *= that.items[i].quantity
 		}
 		return decimal.NewFromInt(1).Div(decimal.NewFromInt(int64(scale))), nil
 	}
 
-	scale := 1
+	scale := int64(1)
 	for i := index1; i <= index2; i++ {
 		scale *= that.items[i].quantity
 	}
-	return decimal.NewFromInt(int64(scale)), nil
+	return decimal.NewFromInt(scale), nil
 }
 
 func indexOf(quant []*Quant, unit Unit) int {
