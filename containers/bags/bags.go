@@ -24,12 +24,13 @@ func (that *Bag[T]) Clear() {
 	that.items = nil
 }
 
-func (that *Bag[T]) Append(items ...T) {
+func (that *Bag[T]) Append(items ...T) *Bag[T] {
 	for _, item := range items {
 		if that.IndexOf(item) == -1 {
 			that.items = append(that.items, item)
 		}
 	}
+	return that
 }
 
 func (that *Bag[T]) Add(item T) bool {
