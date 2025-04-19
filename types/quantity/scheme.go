@@ -171,10 +171,9 @@ func (that *Scheme) ParseQuantity(raw QuantString) (*Quantity, error) {
 		return nil, err
 	}
 
-	return &Quantity{
-		scheme: that,
-		items:  norm,
-	}, nil
+	qq := &Quantity{scheme: that, items: norm}
+	qq.Normalize()
+	return qq, nil
 }
 
 func (that *Scheme) Primary() Unit {
