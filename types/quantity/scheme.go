@@ -310,8 +310,17 @@ func ParseScheme(raw SchemeString) (*Scheme, error) {
 }
 
 // NewScheme creates a new scheme with the given quantities
-func NewScheme(quant ...*Quant) *Scheme {
-	return &Scheme{items: quant}
+func NewScheme(primary Unit, quant ...*Quant) (*Scheme, error) {
+	scheme := &Scheme{items: quant}
+	if primary == "" {
+		scheme.primary = scheme.items[0].unit
+	} else {
+		index := scheme.indexOf(primary)
+		if index == -1 {
+			return nil, fmt.Errorf("primary unit %s not found in scheme", primary)
+		}
+	}
+	return scheme, nil
 }
 
 func splitSchemeString(raw SchemeString) (primary Unit, quantString QuantString) {
