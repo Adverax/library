@@ -311,6 +311,9 @@ func ParseScheme(raw SchemeString) (*Scheme, error) {
 
 // NewScheme creates a new scheme with the given quantities
 func NewScheme(primary Unit, quant ...*Quant) (*Scheme, error) {
+	if len(quant) == 0 {
+		return nil, errors.New("empty scheme")
+	}
 	scheme := &Scheme{items: quant}
 	if primary == "" {
 		scheme.primary = scheme.items[0].unit
