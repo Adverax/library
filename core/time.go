@@ -43,20 +43,12 @@ func FormatTime(time time.Time) string {
 type LocTime struct {
 }
 
-func (that *LocTime) Now() int64 {
-	return time.Now().Unix()
-}
-
-func (that *LocTime) Encode(tm time.Time) int64 {
-	return tm.Unix()
-}
-
-func (that *LocTime) Decode(timestamp int64) time.Time {
-	return time.Unix(timestamp, 0)
-}
-
 func NewLocTime() *LocTime {
 	return new(LocTime)
+}
+
+func (that *LocTime) Now() time.Time {
+	return time.Now()
 }
 
 // Файл содержит утилиты для работы с временем без учета временной зоны
@@ -101,18 +93,10 @@ func TimeToAbsTimestamp(t time.Time) int64 {
 
 type AbsTime struct{}
 
-func (that *AbsTime) Now() int64 {
-	return AbsNow()
-}
-
-func (that *AbsTime) Encode(tm time.Time) int64 {
-	return TimeToAbsTimestamp(tm)
-}
-
-func (that *AbsTime) Decode(timestamp int64) time.Time {
-	return AbsTimestamp2Time(timestamp)
-}
-
 func NewAbsTime() *AbsTime {
 	return new(AbsTime)
+}
+
+func (that *AbsTime) Now() time.Time {
+	return AbsTimestamp2Time(time.Now().Unix())
 }
