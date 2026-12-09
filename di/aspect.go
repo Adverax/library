@@ -58,6 +58,9 @@ type aspects struct {
 }
 
 func (that *aspects) setup(ctx context.Context, logger log.Logger) {
+	if that == nil {
+		return
+	}
 	name := that.aspect.Name()
 	logger.Debugf(ctx, "ASPECT.SETUP: %s", name)
 
@@ -71,6 +74,9 @@ func (that *aspects) setup(ctx context.Context, logger log.Logger) {
 }
 
 func (that *aspects) bootstrap(ctx context.Context, logger log.Logger, next Action) error {
+	if that == nil {
+		return next(ctx)
+	}
 	name := that.aspect.Name()
 	logger.Debugf(ctx, "ASPECT.BOOTSTAP: %s", name)
 	return that.aspect.Bootstrap(
@@ -85,6 +91,9 @@ func (that *aspects) bootstrap(ctx context.Context, logger log.Logger, next Acti
 }
 
 func (that *aspects) declare(ctx context.Context, logger log.Logger) {
+	if that == nil {
+		return
+	}
 	name := that.aspect.Name()
 	logger.Debugf(ctx, "ASPECT.DEFINE: %s", name)
 
@@ -98,6 +107,9 @@ func (that *aspects) declare(ctx context.Context, logger log.Logger) {
 }
 
 func (that *aspects) init(ctx context.Context, logger log.Logger) {
+	if that == nil {
+		return
+	}
 	name := that.aspect.Name()
 	logger.Debugf(ctx, "ASPECT.INIT: %s", name)
 
@@ -111,6 +123,9 @@ func (that *aspects) init(ctx context.Context, logger log.Logger) {
 }
 
 func (that *aspects) done(ctx context.Context, logger log.Logger) {
+	if that == nil {
+		return
+	}
 	name := that.aspect.Name()
 	logger.Debugf(ctx, "ASPECT.DONE: %s", name)
 

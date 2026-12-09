@@ -109,6 +109,14 @@ type MyApplication struct {
 	Repository *MyRepository
 }
 
+// Daemons returns background components that must be built even though
+// no other component depends on them.
+func (a *MyApplication) Daemons(ctx context.Context) []Daemon {
+	return []Daemon{
+		func(ctx context.Context) { ComponentScheduler(ctx) },
+	}
+}
+
 type MyApplicationBuilder struct {
 	app *MyApplication
 }
